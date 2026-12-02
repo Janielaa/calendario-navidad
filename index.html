@@ -1,0 +1,3030 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nuestro Diciembre Mágico — Calendario de Adviento Kawaii</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Fredoka (títulos kawaii) y Quicksand (lectura cálida) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            warmCream: '#FFF8F5',
+            pastelPink: '#FFEBF0',
+            blushPink: '#FFD6E0',
+            cherryRed: '#D9385A',
+            warmGold: '#D4AF37',
+            cocoaBrown: '#4A2C2A',
+          },
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Quicksand', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF8F5;
+      --pink-soft: #FFEBF0;
+      --pink-card: #FFD6E0;
+      --cherry: #D9385A;
+      --gold: #D4AF37;
+      --cocoa: #4A2C2A;
+    }
+
+    body {
+      background: linear-gradient(180deg, #FFF8F5 0%, #FFEBF0 55%, #FFF8F5 100%);
+      color: var(--cocoa);
+      font-family: 'Quicksand', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .day-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .day-card:hover {
+      transform: translateY(-3px) scale(1.02);
+    }
+    .day-card:active {
+      transform: scale(0.96);
+    }
+
+    .opened-glow {
+      box-shadow: 0 4px 16px rgba(212, 175, 55, 0.28), inset 0 0 0 1px rgba(212, 175, 55, 0.35);
+    }
+
+    .festive-glow {
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.42);
+    }
+
+    .polaroid {
+      background: #FFFFFF;
+      border: 1.5px solid #FFD6E0;
+      box-shadow: 0 12px 26px -6px rgba(74, 44, 42, 0.14), 0 4px 10px -2px rgba(217, 56, 90, 0.08);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Evitar selección de texto durante juegos táctiles */
+    .game-surface {
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #FFF8F5; }
+    ::-webkit-scrollbar-thumb { background: #FFD6E0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D9385A; }
+  </style>
+</head>
+<body class="relative selection:bg-blushPink selection:text-cocoaBrown">
+
+  <!-- Lienzo de nieve cayendo en el fondo -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- Botón flotante discreto de cajita de música navideña -->
+  <button id="music-toggle-btn" type="button"
+    class="fixed top-4 right-4 z-40 w-11 h-11 rounded-full bg-white/90 backdrop-blur-md border-2 border-blushPink shadow-md flex items-center justify-center text-lg hover:scale-105 active:scale-95 transition-transform"
+    title="Activar o silenciar melodía navideña" aria-label="Música navideña">
+    <span id="music-toggle-icon">🔇</span>
+  </button>
+
+  <!-- Datos precargados (se actualizan automáticamente al exportar el HTML final) -->
+  <script id="preloaded-data-script">
+    const PRELOADED_DATA = /*PRELOADED_START*/{
+      "title": "Nuestro Diciembre Mágico",
+      "subtitle": "31 días de ciencia, puzzles, música y recuerdos juntos hasta Fin de Año",
+      "wordleWord": "CIELO",
+      "days": {}
+    }/*PRELOADED_END*/;
+  </script>
+
+  <!-- Contenedor principal -->
+  <div class="relative z-10 max-w-5xl mx-auto px-3.5 sm:px-6 py-7 sm:py-10">
+
+    <!-- Encabezado Kawaii + Hello Kitty Navideña -->
+    <header class="text-center mb-7 sm:mb-9">
+      <div class="inline-flex items-center justify-center mb-2">
+        <!-- SVG minimalista de gatita blanca estilo Hello Kitty con gorro navideño y moño rojo -->
+        <svg class="w-24 h-24 sm:w-28 sm:h-28 drop-shadow-md" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Gatita navideña kawaii">
+          <!-- Gorrito navideño -->
+          <path d="M35 40 C39 14, 72 9, 91 28 C82 28, 76 33, 73 40 Z" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="93" cy="29" r="7" fill="#FFF8F5" stroke="#4A2C2A" stroke-width="2.2"/>
+          <rect x="31" y="35" width="44" height="10" rx="5" fill="#FFF8F5" stroke="#4A2C2A" stroke-width="2.2"/>
+          <!-- Orejas -->
+          <path d="M30 49 L25 32 C24 29, 28 27, 31 29 L43 40 Z" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M90 49 L95 32 C96 29, 92 27, 89 29 L77 40 Z" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Cabeza ovalada -->
+          <ellipse cx="60" cy="69" rx="36" ry="29" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="2.5"/>
+          <!-- Moño rojo cereza clásico -->
+          <g transform="translate(77, 44) rotate(18)">
+            <ellipse cx="-9" cy="0" rx="8.5" ry="6.2" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.1"/>
+            <ellipse cx="9" cy="0" rx="8.5" ry="6.2" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.1"/>
+            <circle cx="0" cy="0" r="4.5" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.1"/>
+          </g>
+          <!-- Ojos -->
+          <ellipse cx="45" cy="70" rx="3.2" ry="4.1" fill="#4A2C2A"/>
+          <ellipse cx="75" cy="70" rx="3.2" ry="4.1" fill="#4A2C2A"/>
+          <!-- Mejillas rosadas -->
+          <ellipse cx="37" cy="77" rx="5.2" ry="3.1" fill="#FFD6E0"/>
+          <ellipse cx="83" cy="77" rx="5.2" ry="3.1" fill="#FFD6E0"/>
+          <!-- Naricita dorada -->
+          <ellipse cx="60" cy="75" rx="3.8" ry="2.6" fill="#D4AF37" stroke="#4A2C2A" stroke-width="1.5"/>
+          <!-- Bigotes -->
+          <path d="M26 68 L15 66 M25 74 L14 75 M27 80 L17 83" stroke="#4A2C2A" stroke-width="2.1" stroke-linecap="round"/>
+          <path d="M94 68 L105 66 M95 74 L106 75 M93 80 L103 83" stroke="#4A2C2A" stroke-width="2.1" stroke-linecap="round"/>
+          <!-- Destellos dorados -->
+          <path d="M16 42 L18 47 L23 49 L18 51 L16 56 L14 51 L9 49 L14 47 Z" fill="#D4AF37"/>
+          <path d="M104 45 L105.5 48.5 L109 50 L105.5 51.5 L104 55 L102.5 51.5 L99 50 L102.5 48.5 Z" fill="#D4AF37"/>
+        </svg>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-white/90 border border-blushPink text-cherryRed text-xs sm:text-sm font-semibold shadow-sm mb-2.5">
+        <span>❄</span>
+        <span>1 al 31 de Diciembre</span>
+        <span>❄</span>
+      </div>
+
+      <h1 id="main-title" class="font-display text-3xl sm:text-5xl font-bold text-cherryRed tracking-tight mb-2">
+        Nuestro Diciembre Mágico
+      </h1>
+      <p id="main-subtitle" class="text-sm sm:text-base text-cocoaBrown/80 max-w-xl mx-auto font-medium">
+        31 días de ciencia, puzzles, música y recuerdos juntos hasta Fin de Año
+      </p>
+
+      <!-- Leyenda rápida + Barra de progreso -->
+      <div class="mt-5 max-w-md mx-auto bg-white/90 backdrop-blur-sm border border-blushPink rounded-2xl p-3.5 shadow-sm">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold mb-2">
+          <span class="text-cocoaBrown">Sorpresas descubiertas</span>
+          <span id="progress-text" class="text-cherryRed font-display">0 de 31</span>
+        </div>
+        <div class="w-full h-3 bg-pastelPink rounded-full overflow-hidden border border-blushPink">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-cherryRed via-pink-400 to-warmGold rounded-full transition-all duration-500" style="width: 0%;"></div>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-2.5 text-[11px] font-semibold text-cocoaBrown/75">
+          <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-warmGold inline-block"></span> Puzzle lógico</span>
+          <span class="inline-flex items-center gap-1">🎀 Mini-juego</span>
+          <span class="inline-flex items-center gap-1">💖 Abierto</span>
+        </div>
+        <div id="edit-mode-banner" class="hidden mt-2.5 text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 rounded-xl py-1.5 px-3">
+          ✨ Modo Prueba y Edición activo: todos los días desbloqueados
+        </div>
+      </div>
+    </header>
+
+    <!-- Cuadrícula de los 31 días -->
+    <main>
+      <div id="calendar-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5 sm:gap-3.5">
+        <!-- Generado dinámicamente -->
+      </div>
+    </main>
+
+    <!-- Pie de página con botón discreto "Personalizar" -->
+    <footer class="mt-10 pt-5 border-t border-blushPink flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-cocoaBrown/70">
+      <div class="flex items-center gap-1.5 font-semibold">
+        <span>🎀</span>
+        <span>Hecho con amor para este diciembre</span>
+      </div>
+      <button id="open-settings-btn" type="button"
+        class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-cocoaBrown/60 hover:text-cherryRed hover:bg-white border border-transparent hover:border-blushPink transition-colors font-semibold">
+        <span>⚙️</span>
+        <span>Personalizar</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- Toast coqueto (nunca usamos alert) -->
+  <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4 w-[92%] max-w-sm">
+    <div class="bg-white border-2 border-blushPink shadow-xl rounded-2xl px-4 py-3 flex items-center gap-3">
+      <span id="toast-icon" class="text-2xl shrink-0">🎀</span>
+      <p id="toast-text" class="text-sm font-semibold text-cocoaBrown leading-snug"></p>
+    </div>
+  </div>
+
+  <!-- MODAL PRINCIPAL DEL DÍA (Juego -> Tarjeta Revelada + Panel de Edición si está activo) -->
+  <div id="day-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-2.5 sm:p-5 bg-cocoaBrown/50 backdrop-blur-sm overflow-y-auto">
+    <div class="animate-pop relative w-full max-w-2xl bg-warmCream border-2 border-blushPink rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[94vh] flex flex-col">
+      <!-- Header del Modal -->
+      <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 bg-gradient-to-r from-pastelPink via-blushPink/60 to-pastelPink border-b border-blushPink shrink-0">
+        <div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="modal-day-pill" class="px-2.5 py-0.5 rounded-full bg-cherryRed text-white font-display text-xs font-semibold">Día 1</span>
+            <span id="modal-tag-pill" class="px-2.5 py-0.5 rounded-full bg-white border border-warmGold/70 text-cocoaBrown text-xs font-semibold">Ciencia</span>
+          </div>
+          <h2 id="modal-date-heading" class="font-display text-lg sm:text-2xl font-bold text-cocoaBrown mt-0.5">1 de Diciembre</h2>
+        </div>
+        <button id="close-day-modal" type="button"
+          class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white border border-blushPink text-cocoaBrown hover:text-cherryRed flex items-center justify-center shadow-sm transition-colors"
+          aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Cuerpo desplazable del Modal -->
+      <div id="modal-scroll-body" class="p-4 sm:p-6 overflow-y-auto space-y-5">
+
+        <!-- SECCIÓN A: CONTENEDOR DE JUEGO (solo en días con juego cuando aún no está revelado o al rejugar) -->
+        <section id="game-section" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-blushPink rounded-2xl px-4 py-2.5 shadow-sm">
+            <div>
+              <h3 id="game-title" class="font-display text-base sm:text-lg font-bold text-cherryRed">Reto del Día</h3>
+              <p id="game-subtitle" class="text-xs text-cocoaBrown/80 font-medium"></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="game-hint-btn" type="button" class="px-2.5 py-1 rounded-xl bg-amber-50 border border-warmGold/60 text-amber-800 text-xs font-bold hover:bg-amber-100 transition-colors">
+                💡 Pista
+              </button>
+              <button id="game-skip-btn" type="button" class="px-2.5 py-1 rounded-xl bg-pastelPink border border-blushPink text-cocoaBrown/80 text-xs font-bold hover:bg-blushPink transition-colors">
+                Saltar reto
+              </button>
+            </div>
+          </div>
+
+          <!-- Área dinámica donde se monta cada uno de los 20 juegos -->
+          <div id="game-stage" class="bg-white border-2 border-blushPink rounded-2xl p-3 sm:p-4 shadow-inner flex flex-col items-center justify-center min-h-[280px]">
+          </div>
+        </section>
+
+        <!-- SECCIÓN B: TARJETA REVELADA (Fuegos artificiales Día 31 opcional + Polaroid + Dato Científico + Dedicatoria + Canción) -->
+        <section id="reveal-section" class="hidden space-y-5">
+
+          <!-- Canvas especial de Fuegos Artificiales de Fin de Año (solo Día 31 al abrir el candado) -->
+          <div id="newyear-fireworks-wrap" class="hidden rounded-2xl overflow-hidden border-2 border-warmGold shadow-md bg-[#1C1022]">
+            <div class="relative w-full h-52 sm:h-60">
+              <canvas id="newyear-canvas" class="w-full h-full block game-surface cursor-pointer"></canvas>
+              <div class="absolute top-2.5 left-3 px-3 py-1 rounded-full bg-black/45 backdrop-blur-sm text-amber-200 text-xs font-bold pointer-events-none">
+                🎆 ¡Feliz Año Nuevo! Toca el cielo para más corazones
+              </div>
+            </div>
+          </div>
+
+          <!-- Botón para volver a jugar si este día tenía juego -->
+          <div id="replay-bar" class="hidden flex items-center justify-between bg-pastelPink/80 border border-blushPink rounded-2xl px-4 py-2">
+            <span class="text-xs font-bold text-cherryRed">🎉 ¡Reto superado!</span>
+            <button id="replay-game-btn" type="button" class="px-3 py-1 rounded-xl bg-white border border-blushPink text-xs font-bold text-cocoaBrown hover:text-cherryRed shadow-sm">
+              🔄 Volver a jugar
+            </button>
+          </div>
+
+          <!-- Marco estilo Polaroid con moño decorativo -->
+          <div class="flex justify-center">
+            <div class="polaroid relative rounded-2xl p-3 pb-4 w-full max-w-sm">
+              <!-- Moño decorativo en la esquina -->
+              <div class="absolute -top-3.5 -right-2.5 w-10 h-10 pointer-events-none drop-shadow">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <g transform="translate(24,24) rotate(14)">
+                    <ellipse cx="-11" cy="0" rx="10" ry="7.5" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.2"/>
+                    <ellipse cx="11" cy="0" rx="10" ry="7.5" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.2"/>
+                    <circle cx="0" cy="0" r="5" fill="#D9385A" stroke="#4A2C2A" stroke-width="2.2"/>
+                  </g>
+                </svg>
+              </div>
+              <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-pastelPink flex items-center justify-center border border-blushPink">
+                <img id="reveal-photo" src="" alt="Recuerdo del día" class="w-full h-full object-cover" />
+              </div>
+              <p id="reveal-polaroid-caption" class="mt-2.5 text-center text-xs font-bold text-cocoaBrown/75">
+                ♥ Un recuerdo especial
+              </p>
+            </div>
+          </div>
+
+          <!-- Dato Científico Romántico -->
+          <div class="bg-gradient-to-br from-pastelPink to-white border border-blushPink rounded-2xl p-4 sm:p-5 shadow-sm">
+            <div class="flex items-center gap-2 mb-1.5">
+              <span class="text-lg">🔬</span>
+              <h3 id="reveal-science-title" class="font-display text-base sm:text-lg font-bold text-cherryRed">Dato Científico Romántico</h3>
+            </div>
+            <p id="reveal-science-text" class="text-sm sm:text-base text-cocoaBrown leading-relaxed font-medium"></p>
+          </div>
+
+          <!-- Nota / Dedicatoria personal -->
+          <div class="bg-white border-2 border-dashed border-warmGold/70 rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-base">💌</span>
+              <h3 class="font-display text-sm sm:text-base font-bold text-cocoaBrown">Para ti</h3>
+            </div>
+            <p id="reveal-note-text" class="text-sm sm:text-base text-cocoaBrown/90 italic leading-relaxed whitespace-pre-line"></p>
+          </div>
+
+          <!-- Reproductor de Canción Dedicada del Día -->
+          <div id="reveal-song-card" class="hidden bg-gradient-to-r from-pastelPink/90 to-blushPink/50 border border-blushPink rounded-2xl p-4 shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-lg">🎵</span>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider font-bold text-cherryRed">Tu canción de hoy</p>
+                  <p id="reveal-song-title" class="font-display text-sm sm:text-base font-bold text-cocoaBrown">Canción especial</p>
+                </div>
+              </div>
+            </div>
+            <div id="reveal-song-player" class="w-full rounded-xl overflow-hidden"></div>
+          </div>
+        </section>
+
+        <!-- SECCIÓN C: PANEL DE EDICIÓN DENTRO DEL DÍA (visible solo cuando Modo Edición está activo) -->
+        <section id="day-editor-panel" class="hidden border-t-2 border-dashed border-amber-300 pt-4 mt-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-sm sm:text-base font-bold text-amber-800 flex items-center gap-1.5">
+              <span>✏️</span> Editar contenido de este día
+            </h3>
+            <span class="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">Solo visible en Modo Edición</span>
+          </div>
+
+          <!-- Foto -->
+          <div class="bg-white border border-blushPink rounded-2xl p-3.5 space-y-2">
+            <label class="block text-xs font-bold text-cocoaBrown">📸 Foto del día (se comprime automáticamente)</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="day-edit-photo-input" type="file" accept="image/*"
+                class="block w-full text-xs text-cocoaBrown file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-pastelPink file:text-cherryRed hover:file:bg-blushPink cursor-pointer" />
+              <button id="day-edit-photo-clear" type="button" class="hidden text-xs font-bold text-cherryRed hover:underline">Quitar foto personalizada</button>
+            </div>
+          </div>
+
+          <!-- Nota personal -->
+          <div class="bg-white border border-blushPink rounded-2xl p-3.5 space-y-2">
+            <label class="block text-xs font-bold text-cocoaBrown">💌 Dedicatoria personal</label>
+            <textarea id="day-edit-note-input" rows="3" placeholder="Escribe un recuerdo, una carta corta o un cumplido..."
+              class="w-full px-3 py-2 text-sm rounded-xl border border-blushPink bg-warmCream focus:outline-none focus:border-cherryRed"></textarea>
+          </div>
+
+          <!-- Canción dedicada -->
+          <div class="bg-white border border-blushPink rounded-2xl p-3.5 space-y-2.5">
+            <label class="block text-xs font-bold text-cocoaBrown">🎵 Canción dedicada para este día (opcional)</label>
+            <input id="day-edit-song-title" type="text" placeholder="Título de la canción (ej. Nuestra canción)"
+              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-blushPink bg-warmCream focus:outline-none focus:border-cherryRed" />
+            <input id="day-edit-song-url" type="url" placeholder="Pega enlace de Spotify o YouTube..."
+              class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-blushPink bg-warmCream focus:outline-none focus:border-cherryRed" />
+            <div class="text-[11px] text-cocoaBrown/70 font-semibold text-center">— o sube un archivo de audio local (MP3 / OGG / M4A) —</div>
+            <input id="day-edit-song-file" type="file" accept="audio/*"
+              class="block w-full text-xs text-cocoaBrown file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-pastelPink file:text-cherryRed hover:file:bg-blushPink cursor-pointer" />
+            <div class="flex items-center justify-between">
+              <span id="day-edit-song-status" class="text-[11px] font-semibold text-cocoaBrown/70">Sin canción configurada</span>
+              <button id="day-edit-song-clear" type="button" class="hidden text-xs font-bold text-cherryRed hover:underline">Quitar canción</button>
+            </div>
+          </div>
+
+          <button id="day-edit-save-btn" type="button"
+            class="w-full py-2.5 rounded-xl bg-cherryRed hover:bg-rose-600 text-white font-display font-bold text-sm shadow-sm transition-colors">
+            💾 Guardar cambios de este día
+          </button>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CONFIGURACIÓN / MODO EDICIÓN OCULTO -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-cocoaBrown/55 backdrop-blur-sm overflow-y-auto">
+    <div class="animate-pop relative w-full max-w-lg bg-warmCream border-2 border-blushPink rounded-3xl shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 bg-pastelPink border-b border-blushPink shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🎀</span>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-cocoaBrown">Personalizar Calendario</h2>
+        </div>
+        <button id="close-settings-modal" type="button" class="w-9 h-9 rounded-full bg-white border border-blushPink text-cocoaBrown hover:text-cherryRed flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Interruptor Modo Prueba y Edición -->
+        <div class="flex items-center justify-between bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+          <div>
+            <p class="text-sm font-bold text-amber-900">Desbloquear todos los días (Modo Prueba y Edición)</p>
+            <p class="text-xs text-amber-800/80 mt-0.5">Permite abrir cualquier día, probar los 20 juegos y editar fotos, notas y canciones dentro de cada tarjeta.</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0 ml-3">
+            <input id="toggle-edit-mode" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-amber-200 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-cherryRed"></div>
+          </label>
+        </div>
+
+        <!-- Portada y Wordle -->
+        <div class="bg-white border border-blushPink rounded-2xl p-4 space-y-3">
+          <h3 class="font-display text-sm font-bold text-cherryRed uppercase tracking-wide">Portada y Ajustes</h3>
+          <div>
+            <label class="block text-xs font-bold text-cocoaBrown mb-1">Título de portada (ej. nombre de tu novia)</label>
+            <input id="cfg-title-input" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-blushPink bg-warmCream focus:outline-none focus:border-cherryRed" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoaBrown mb-1">Subtítulo</label>
+            <input id="cfg-subtitle-input" type="text" class="w-full px-3 py-2 text-sm rounded-xl border border-blushPink bg-warmCream focus:outline-none focus:border-cherryRed" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-cocoaBrown mb-1">Palabra secreta del Wordle (Día 11 — 5 letras)</label>
+            <input id="cfg-wordle-input" type="text" maxlength="5" class="w-full px-3 py-2 text-sm uppercase tracking-widest font-bold rounded-xl border border-blushPink bg-warmCream focus:outline-none focus:border-cherryRed" />
+          </div>
+        </div>
+
+        <!-- Exportar versión final -->
+        <div class="bg-gradient-to-r from-cherryRed to-pink-500 rounded-2xl p-4 text-white shadow-md space-y-2.5">
+          <h3 class="font-display text-base font-bold">🎁 ¿Listo para regalárselo?</h3>
+          <p class="text-xs text-pink-100 leading-relaxed">
+            Exporta un nuevo archivo <strong>.html</strong> autocontenido con todas tus fotos, dedicatorias, canciones y portada incrustadas, y con el bloqueo por fecha real activado.
+          </p>
+          <button id="export-final-btn" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-white text-cherryRed hover:bg-pastelPink font-display font-bold text-sm shadow-sm transition-transform active:scale-95 flex items-center justify-center gap-2">
+            <span>⬇️</span>
+            <span>Descargar versión lista para ella (.html)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- LÓGICA COMPLETA DE LA APLICACIÓN                                        -->
+  <!-- ======================================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -----------------------------------------------------------------------
+      // 1. DEFINICIÓN DE DÍAS, DATOS CIENTÍFICOS Y CLASIFICACIÓN DE JUEGOS
+      // -----------------------------------------------------------------------
+      const PRIME_DAYS = new Set([2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31]);
+      const MULT3_DAYS = new Set([6, 9, 12, 15, 18, 21, 24, 27, 30]);
+
+      const GAME_META = {
+        // 11 Días Primos (Puzzles de lógica 12+)
+        2:  { kind: 'puzzle', title: 'Puzzle Deslizante (3×3)', subtitle: 'Desliza las piezas hasta reconstruir la foto.', hint: 'Arma primero la fila superior (piezas 1, 2 y 3) y luego resuelve las 6 de abajo.' },
+        3:  { kind: 'puzzle', title: 'Sopa de Letras Navideña', subtitle: 'Encuentra las 6 palabras tocando su inicio y final (o arrastrando).', hint: 'Busca en horizontal y vertical: AMOR, BESO, CIELO, MAGIA, NIEVE y LUZ.' },
+        5:  { kind: 'puzzle', title: 'Nonograma Secreto (5×5)', subtitle: 'Usa los números de filas y columnas para pintar la figura oculta.', hint: 'La figura secreta es un corazón simétrico: la fila 2 y 3 están completamente llenas.' },
+        7:  { kind: 'puzzle', title: 'Enciende el Árbol (Lights Out)', subtitle: 'Toca una esfera para cambiarla junto a sus vecinas. ¡Enciende las 9!', hint: 'Tocar dos veces la misma esfera cancela su efecto. Concéntrate en apagar las sombras desde arriba.' },
+        11: { kind: 'puzzle', title: 'Wordle Romántico', subtitle: 'Adivina la palabra secreta de 5 letras en 6 intentos.', hint: 'Verde = letra en lugar correcto. Amarillo = letra existe en otra posición.' },
+        13: { kind: 'puzzle', title: 'Buscaminas Kawaii (6×6)', subtitle: 'Descubre todas las casillas seguras evitando las 6 bolitas de nieve.', hint: 'Usa el modo 🎀 Bandera para marcar donde sabes con certeza que hay una bolita de nieve.' },
+        17: { kind: 'puzzle', title: 'Mini Sudoku (6×6)', subtitle: 'Completa cada fila, columna y bloque de 2×3 con números del 1 al 6.', hint: 'Busca primero filas o bloques de 2×3 a los que solo les falte uno o dos números.' },
+        19: { kind: 'puzzle', title: 'Conecta los Colores (5×5)', subtitle: 'Une cada par de puntos del mismo color sin cruzar caminos.', hint: 'Traza primero los caminos pegados a los bordes para dejar espacio libre en el centro.' },
+        23: { kind: 'puzzle', title: 'Endereza la Foto (4×4)', subtitle: 'Toca cada pieza para girarla 90° hasta dejar la imagen derecha.', hint: 'Guíate por los bordes y colores continuos entre cuadros vecinos.' },
+        29: { kind: 'puzzle', title: 'Código Secreto (Mastermind)', subtitle: 'Adivina la combinación de 4 colores en máximo 8 intentos.', hint: '● Oscuro = color y posición exactos. ○ Claro = color correcto en otra posición.' },
+        31: { kind: 'puzzle', title: 'Candado de Medianoche', subtitle: 'Resuelve los 4 acertijos para descubrir el código de Fin de Año.', hint: 'Respuestas: 1) Meses del año terminan en el 12 → último dígito 2; revisa cada pista con calma.' },
+
+        // 9 Días Múltiplos de 3 no primos (Mini-juegos rápidos)
+        6:  { kind: 'mini', title: 'Memoria Kawaii', subtitle: 'Encuentra los 6 pares navideños tocando las tarjetas.', hint: 'Abre las tarjetas con calma y recuerda primero las esquinas.' },
+        9:  { kind: 'mini', title: 'Rompecabezas de Intercambio (3×3)', subtitle: 'Toca dos piezas para intercambiarlas hasta armar la foto.', hint: 'Las piezas con borde dorado suave ya están en su lugar correcto.' },
+        12: { kind: 'mini', title: 'Atrapa los Regalos', subtitle: 'Desliza la canasta para atrapar 12 regalos/corazones y esquiva la nieve.', hint: 'Mantén el dedo sobre el lienzo y desliza suavemente de lado a lado.' },
+        15: { kind: 'mini', title: 'Conecta la Constelación', subtitle: 'Toca las estrellas en orden del 1 al 10 para revelar la figura.', hint: 'Busca el número que brilla con un aro dorado: ese es tu siguiente paso.' },
+        18: { kind: 'mini', title: 'Descifra la Frase', subtitle: 'Toca las fichas de letras en orden para armar el mensaje secreto.', hint: 'La frase tiene 3 palabras y empieza por "ERES...".' },
+        21: { kind: 'mini', title: 'Salto de Moño', subtitle: 'Toca la pantalla para hacer volar el moño entre 6 bastones.', hint: 'Da toques cortos y suaves; no hace falta subir demasiado.' },
+        24: { kind: 'mini', title: 'Luces del Árbol (Simón Dice)', subtitle: 'Observa y repite la secuencia de 4 luces navideñas.', hint: 'Fíjate en el orden de colores y tócalos cuando aparezca "¡Tu turno!".' },
+        27: { kind: 'mini', title: 'Explota las Burbujas', subtitle: 'Toca 15 burbujas rosadas brillantes antes de que se escapen.', hint: 'Las burbujas grandes suben más lento y son más fáciles de atrapar.' },
+        30: { kind: 'mini', title: 'Raspa y Descubre', subtitle: 'Frota la nieve con tu dedo o mouse para revelar la foto oculta.', hint: 'Frota en círculos amplios por el centro hasta superar el 60%.' }
+      };
+
+      const DAYS_CONTENT = [
+        { day: 1,  cat: 'Neurociencia', title: 'Oxitocina: la molécula del abrazo', science: 'Un abrazo de al menos 20 segundos con la persona que amas estimula la liberación de oxitocina en el cerebro, reduciendo el cortisol del estrés y disminuyendo la presión arterial. Abrazarnos nos cuida literalmente a nivel biológico.', defaultNote: 'Empezamos nuestro diciembre juntos. Gracias por ser mi lugar favorito.' },
+        { day: 2,  cat: 'Astronomía', title: 'Luz que cruza siglos para vernos', science: 'Muchas estrellas que miramos por la noche están a cientos de años luz. Cuando observamos el cielo juntos, compartimos fotones antiguos que viajaron durante siglos hasta coincidir con nuestra mirada.', defaultNote: 'Contigo hasta mirar el cielo se vuelve un recuerdo inolvidable.' },
+        { day: 3,  cat: 'Astrofísica', title: 'Somos polvo de estrellas', science: 'El hierro de tu sangre, el calcio de tus huesos y el carbono de tu piel se forjaron hace miles de millones de años en el núcleo de estrellas que explotaron como supernovas. Nuestros átomos viajaron por el cosmos antes de encontrarse aquí.', defaultNote: 'De todo el universo, mis átomos tuvieron la suerte de coincidir con los tuyos.' },
+        { day: 4,  cat: 'Biología', title: 'Las nutrias duermen de la mano', science: 'Las nutrias marinas se toman de las patas mientras duermen flotando sobre el agua para que la corriente no las separe durante la noche. Es una de las conductas de apego más tiernas de la naturaleza.', defaultNote: 'Así quiero caminar contigo siempre: sin soltarnos de la mano.' },
+        { day: 5,  cat: 'Química', title: 'La dopamina de tu sonrisa', science: 'Ver la sonrisa de la persona que amas activa el área tegmental ventral del cerebro y libera dopamina, el neurotransmisor de la alegría, la motivación y esa chispa bonita que sentimos al vernos.', defaultNote: 'Tu sonrisa tiene el superpoder de iluminarme cualquier día.' },
+        { day: 6,  cat: 'Fisiología', title: 'Latidos que se sincronizan', science: 'Estudios de la Universidad de California demostraron que cuando dos personas enamoradas se miran a los ojos durante tres minutos, sus ritmos cardíacos comienzan a sincronizarse de manera natural.', defaultNote: 'Mi corazón siempre encuentra su mejor ritmo cuando está cerca del tuyo.' },
+        { day: 7,  cat: 'Termodinámica', title: 'El equilibrio del calor', science: 'Según la segunda ley de la termodinámica, cuando dos cuerpos con distinta temperatura se tocan, transfieren energía térmica hasta equilibrarse. Cuando tomo tus manos frías, la física trabaja para abrigarte.', defaultNote: 'Siempre voy a estar aquí para calentarte las manos y el corazón.' },
+        { day: 8,  cat: 'Botánica', title: 'Los bosques se cuidan bajo tierra', science: 'Los árboles se conectan mediante redes subterráneas de hongos llamadas micorrizas, compartiendo agua y nutrientes con los vecinos que más lo necesitan. Crecer acompañados nos vuelve más fuertes.', defaultNote: 'Gracias por nutrir mi vida con tanta paciencia y cariño.' },
+        { day: 9,  cat: 'Física Cuántica', title: 'Entrelazamiento cuántico', science: 'En la mecánica cuántica, dos partículas que interactúan pueden quedar entrelazadas: aunque después las separen galaxias enteras, un cambio en el estado de una se refleja instantáneamente en la otra.', defaultNote: 'Incluso a la distancia, siempre te siento cerquita de mí.' },
+        { day: 10, cat: 'Neurociencia', title: 'Tomar tu mano alivia el dolor', science: 'Investigadores de la Universidad de Colorado comprobaron que tomar la mano de la pareja sincroniza las ondas cerebrales y reduce la percepción del dolor físico, activando circuitos de seguridad.', defaultNote: 'Cualquier problema se hace pequeño cuando lo enfrentamos juntos.' },
+        { day: 11, cat: 'Astronomía', title: 'La Luna siempre nos mira de frente', science: 'Por rotación síncrona causada por la gravedad terrestre, la Luna tarda exactamente lo mismo en girar sobre sí misma que en orbitar la Tierra. Por eso siempre nos muestra la misma cara.', defaultNote: 'Como la Luna a la Tierra, mi mirada siempre te busca a ti.' },
+        { day: 12, cat: 'Matemáticas', title: 'El efecto mariposa', science: 'En la teoría del caos, un cambio minúsculo en las condiciones iniciales transforma por completo el futuro de un sistema. Pequeñas coincidencias y un simple mensaje bastaron para cambiar nuestras vidas.', defaultNote: 'Agradezco cada pequeña casualidad que me trajo hasta ti.' },
+        { day: 13, cat: 'Biología', title: 'La piedrita perfecta de los pingüinos', science: 'Los pingüinos papúa y de Adelia recorren la playa buscando la piedrita más lisa y bonita para regalársela a su pareja. Si ella la acepta, construyen juntos su hogar con ella.', defaultNote: 'Cada detalle que te doy lleva las ganas de construir algo hermoso contigo.' },
+        { day: 14, cat: 'Psicología', title: 'El contagio de la risa', science: 'Al escuchar reír a alguien que amamos se activan nuestras neuronas espejo, preparando los músculos de nuestro rostro para sonreír y liberando endorfinas que fortalecen la confianza mutua.', defaultNote: 'Tu risa es mi melodía favorita en todo el mundo.' },
+        { day: 15, cat: 'Física Espacial', title: 'Auroras: el abrazo del Sol y la Tierra', science: 'Las auroras nacen cuando partículas del viento solar chocan con el campo magnético terrestre y excitan átomos de oxígeno y nitrógeno, pintando el cielo nocturno de tonos verdes, violetas y rosados.', defaultNote: 'Tú iluminas mis días como una aurora ilumina el cielo de invierno.' },
+        { day: 16, cat: 'Química', title: 'Serotonina y la paz de quererte', science: 'Cuando el amor madura, el cerebro equilibra serotonina y endorfinas, generando una sensación profunda de calma, pertenencia y estabilidad emocional que cuida la mente.', defaultNote: 'Amarte no solo es emocionante: también es la paz más linda que conozco.' },
+        { day: 17, cat: 'Astronomía', title: 'El punto azul pálido', science: 'En 1990, la sonda Voyager 1 fotografió la Tierra desde 6.000 millones de kilómetros: un diminuto píxel azul suspendido en un rayo de sol. En ese pequeño punto coincidimos tú y yo.', defaultNote: 'Qué fortuna compartir este pequeño planeta contigo.' },
+        { day: 18, cat: 'Física', title: 'La danza de los pétalos', science: 'Los pétalos caen en trayectorias suaves y ondulantes porque su baja densidad genera pequeños vórtices de aire debajo de ellos, frenando su caída como si bailaran en el viento.', defaultNote: 'Me encanta la dulzura con la que llenas cada rincón de mi vida.' },
+        { day: 19, cat: 'Neurociencia', title: 'Memoria emocional imborrable', science: 'La amígdala cerebral trabaja junto al hipocampo para guardar con mayor nitidez los recuerdos cargados de emoción positiva. Por eso los momentos felices con quien amamos se sienten tan vivos.', defaultNote: 'Guardo cada salida, cada charla y cada abrazo como un tesoro.' },
+        { day: 20, cat: 'Acústica', title: 'La resonancia de tu voz', science: 'Gracias al efecto fiesta del sistema auditivo, nuestro cerebro prioriza automáticamente el timbre y la frecuencia de una voz querida, logrando distinguirla incluso en una sala llena de ruido.', defaultNote: 'Escuchar tu voz siempre logra calmar mi mente al instante.' },
+        { day: 21, cat: 'Astrofísica', title: 'Estrellas binarias', science: 'Más de la mitad de las estrellas de la Vía Láctea forman sistemas binarios: dos estrellas que orbitan un centro de masa común, acompañándose en una danza gravitacional durante millones de años.', defaultNote: 'Somos el mejor equipo: dos mundos girando en perfecta armonía.' },
+        { day: 22, cat: 'Biología', title: 'Pupilas que dejan entrar más luz', science: 'Cuando miras a la persona que amas, el sistema nervioso simpático dilata tus pupilas hasta un 45% de manera involuntaria. Tus ojos se abren más para dejar entrar más luz de quien quieres.', defaultNote: 'Ojalá pudieras verte con los mismos ojos con los que te miro yo.' },
+        { day: 23, cat: 'Geología', title: 'El cuarzo rosa y el tiempo', science: 'El color rosado del cuarzo rosa nace de trazas microscópicas de titanio y manganeso que cristalizaron lentamente bajo la Tierra durante millones de años, formando una gema resistente y luminosa.', defaultNote: 'Lo más valioso siempre se construye con tiempo, cuidado y amor.' },
+        { day: 24, cat: 'Física de la Luz', title: 'Nochebuena: fotones eternos', science: 'Cada lucecita navideña emite miles de millones de fotones por segundo viajando a 300.000 km/s. Según la relatividad, para un fotón el tiempo no transcurre: la luz es eterna, como lo que atesoramos.', defaultNote: '¡Feliz Nochebuena, mi amor! El mejor regalo de esta Navidad eres tú.' },
+        { day: 25, cat: 'Tiempo y Psicología', title: 'Navidad: la ciencia de dar', science: 'Estudios de psicología positiva confirman que dar un detalle con cariño activa el sistema de recompensa cerebral incluso más que recibirlo, dejando un eco duradero de felicidad en el tiempo.', defaultNote: '¡Feliz Navidad! Verte sonreír es mi regalo favorito de hoy y de siempre.' },
+        { day: 26, cat: 'Meteorología y Ciclos', title: 'Cristales únicos en cada ciclo', science: 'Cada copo de nieve atraviesa temperaturas y humedades distintas al caer, ordenando trillones de moléculas de agua en una geometría hexagonal irrepetible antes de regresar al ciclo del agua.', defaultNote: 'Como un copo de nieve, eres completamente única e irrepetible para mí.' },
+        { day: 27, cat: 'Cosmos y Biología', title: 'Bioluminiscencia en la noche', science: 'En algunas costas del planeta, microorganismos marinos producen luz viva mediante la reacción luciferina-luciferasa cuando el mar se agita, recordándonos que incluso en la oscuridad nace la luz.', defaultNote: 'Incluso en los días difíciles, contigo siempre encuentro luz.' },
+        { day: 28, cat: 'Astrofísica Cósmica', title: 'El oro nació del choque de estrellas', science: 'Elementos preciosos como el oro no se crean en estrellas comunes, sino en la colisión cósmica de dos estrellas de neutrones. Cada destello dorado guarda la historia de un renacimiento estelar.', defaultNote: 'Vales más que todo el oro de las estrellas, mi vida.' },
+        { day: 29, cat: 'Neurociencia del Futuro', title: 'Soñar nuevos ciclos juntos', science: 'Cuando planeamos metas futuras con nuestra pareja, la corteza prefrontal simula esos escenarios y libera dopamina anticipatoria, generando bienestar real incluso antes de que el sueño suceda.', defaultNote: 'Me emociona muchísimo todo lo que vamos a vivir y lograr juntos.' },
+        { day: 30, cat: 'Relatividad y Tiempo', title: 'El tiempo vuela cuando eres feliz', science: 'La neurociencia muestra que cuando vivimos experiencias felices y llenas de atención con quien amamos, la dopamina acelera nuestro reloj interno: por eso los mejores días parecen pasar volando.', defaultNote: 'Gracias por hacer que este año haya pasado volando entre sonrisas.' },
+        { day: 31, cat: 'Astronomía y Ciclos', title: 'Fin de Año: una nueva vuelta al Sol', science: 'Hoy la Tierra completa un viaje cósmico de 940 millones de kilómetros alrededor del Sol. En la inmensidad del espacio-tiempo, lo verdaderamente mágico es elegir con quién dar la siguiente vuelta.', defaultNote: '¡Feliz Año Nuevo, mi amor! Gracias por este año maravilloso. Vamos por una nueva vuelta al Sol juntos.' }
+      ];
+
+      // -----------------------------------------------------------------------
+      // 2. ESTADO GLOBAL Y PERSISTENCIA
+      // -----------------------------------------------------------------------
+      const LS_OPENED = 'kawaii_cal_opened_v2';
+      const LS_SOLVED = 'kawaii_cal_solved_v2';
+      const LS_CUSTOM = 'kawaii_cal_custom_v2';
+
+      let appData = JSON.parse(JSON.stringify(PRELOADED_DATA));
+      try {
+        const localSaved = localStorage.getItem(LS_CUSTOM);
+        if (localSaved) {
+          const parsed = JSON.parse(localSaved);
+          appData.title = parsed.title || appData.title;
+          appData.subtitle = parsed.subtitle || appData.subtitle;
+          appData.wordleWord = parsed.wordleWord || appData.wordleWord;
+          appData.days = Object.assign({}, appData.days, parsed.days || {});
+        }
+      } catch (e) {}
+
+      let openedDays = new Set();
+      let solvedDays = new Set();
+      try {
+        const o = localStorage.getItem(LS_OPENED);
+        if (o) JSON.parse(o).forEach(d => openedDays.add(Number(d)));
+        const s = localStorage.getItem(LS_SOLVED);
+        if (s) JSON.parse(s).forEach(d => solvedDays.add(Number(d)));
+      } catch (e) {}
+
+      let editMode = false; // Siempre inicia en false para respetar bloqueo real
+      let currentModalDay = null;
+      let activeCleanupFns = [];
+
+      function saveAppData() {
+        try {
+          localStorage.setItem(LS_CUSTOM, JSON.stringify(appData));
+        } catch (e) {
+          showToast('Almacenamiento local lleno, pero puedes exportar el archivo .html directamente.', '⚠️');
+        }
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(LS_OPENED, JSON.stringify(Array.from(openedDays)));
+          localStorage.setItem(LS_SOLVED, JSON.stringify(Array.from(solvedDays)));
+        } catch (e) {}
+      }
+
+      function clearActiveCleanups() {
+        activeCleanupFns.forEach(fn => { try { fn(); } catch (e) {} });
+        activeCleanupFns = [];
+      }
+
+      // -----------------------------------------------------------------------
+      // 3. ILUSTRACIÓN SVG KAWAII DE RESPALDO (COMO IMAGEN DATA-URI PARA PUZZLES)
+      // -----------------------------------------------------------------------
+      function getDefaultFallbackPhoto(day) {
+        const palettes = [
+          ['#FFEBF0', '#FFD6E0', '#D9385A', '#D4AF37'],
+          ['#FFF0F5', '#FBCFE8', '#E11D48', '#F59E0B'],
+          ['#FDF2F8', '#FFE4E6', '#BE123C', '#D4AF37']
+        ];
+        const pal = palettes[day % palettes.length];
+        const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${pal[0]}"/>
+              <stop offset="100%" stop-color="${pal[1]}"/>
+            </linearGradient>
+          </defs>
+          <rect width="400" height="300" fill="url(#bg)"/>
+          <circle cx="65" cy="55" r="18" fill="#FFFFFF" opacity="0.65"/>
+          <circle cx="340" cy="60" r="24" fill="#FFFFFF" opacity="0.55"/>
+          <circle cx="325" cy="245" r="16" fill="${pal[3]}" opacity="0.28"/>
+          <circle cx="70" cy="240" r="22" fill="${pal[2]}" opacity="0.16"/>
+          <!-- Árbolito kawaii izquierdo -->
+          <polygon points="75,140 42,220 108,220" fill="#86EFAC" stroke="#4A2C2A" stroke-width="3" stroke-linejoin="round"/>
+          <rect x="68" y="220" width="14" height="22" rx="4" fill="#B45309" stroke="#4A2C2A" stroke-width="2.5"/>
+          <circle cx="75" cy="135" r="7" fill="${pal[3]}"/>
+          <!-- Regalo derecho -->
+          <rect x="295" y="192" width="52" height="48" rx="8" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="3"/>
+          <rect x="316" y="192" width="10" height="48" fill="${pal[2]}"/>
+          <rect x="295" y="211" width="52" height="10" fill="${pal[2]}"/>
+          <!-- Gatita kawaii central -->
+          <path d="M158 106 L149 72 C148 67, 155 64, 160 68 L180 88 Z" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M242 106 L251 72 C252 67, 245 64, 240 68 L220 88 Z" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="3.5" stroke-linejoin="round"/>
+          <ellipse cx="200" cy="145" rx="64" ry="52" fill="#FFFFFF" stroke="#4A2C2A" stroke-width="3.5"/>
+          <!-- Moño rojo -->
+          <g transform="translate(232, 98) rotate(18)">
+            <ellipse cx="-14" cy="0" rx="13" ry="9.5" fill="${pal[2]}" stroke="#4A2C2A" stroke-width="3"/>
+            <ellipse cx="14" cy="0" rx="13" ry="9.5" fill="${pal[2]}" stroke="#4A2C2A" stroke-width="3"/>
+            <circle cx="0" cy="0" r="7" fill="${pal[2]}" stroke="#4A2C2A" stroke-width="3"/>
+          </g>
+          <!-- Carita -->
+          <ellipse cx="174" cy="148" rx="5.5" ry="7" fill="#4A2C2A"/>
+          <ellipse cx="226" cy="148" rx="5.5" ry="7" fill="#4A2C2A"/>
+          <ellipse cx="160" cy="160" rx="9" ry="5" fill="#FFD6E0"/>
+          <ellipse cx="240" cy="160" rx="9" ry="5" fill="#FFD6E0"/>
+          <ellipse cx="200" cy="156" rx="6.5" ry="4.5" fill="${pal[3]}" stroke="#4A2C2A" stroke-width="2"/>
+          <path d="M138 145 L118 141 M136 156 L116 158 M140 167 L122 173" stroke="#4A2C2A" stroke-width="3" stroke-linecap="round"/>
+          <path d="M262 145 L282 141 M264 156 L284 158 M260 167 L278 173" stroke="#4A2C2A" stroke-width="3" stroke-linecap="round"/>
+          <!-- Banner inferior -->
+          <rect x="115" y="226" width="170" height="36" rx="18" fill="${pal[2]}"/>
+          <text x="200" y="250" font-family="sans-serif" font-weight="bold" font-size="18" fill="#FFFFFF" text-anchor="middle">♥ ${day} de Diciembre ♥</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      function getDayPhoto(day) {
+        const custom = appData.days && appData.days[day];
+        if (custom && custom.photo) return custom.photo;
+        return getDefaultFallbackPhoto(day);
+      }
+
+      // -----------------------------------------------------------------------
+      // 4. CAJITA DE MÚSICA NAVIDEÑA (WEB AUDIO API — SIN ARCHIVOS EXTERNOS)
+      // -----------------------------------------------------------------------
+      const MusicBox = (function () {
+        let ctx = null;
+        let isPlaying = false;
+        let timerId = null;
+        let noteIdx = 0;
+
+        // Melodía suave estilo caja de música: fragmentos dulces de Noche de Paz + Jingle Bells
+        const NOTES = [
+          // Noche de Paz (suave)
+          [392.00, 0.55], [440.00, 0.25], [392.00, 0.40], [329.63, 0.90],
+          [392.00, 0.55], [440.00, 0.25], [392.00, 0.40], [329.63, 0.90],
+          [587.33, 0.65], [587.33, 0.35], [493.88, 0.90],
+          [523.25, 0.65], [523.25, 0.35], [392.00, 0.90],
+          // Pausa suave
+          [0, 0.45],
+          // Jingle Bells (versión lenta de celesta)
+          [329.63, 0.35], [329.63, 0.35], [329.63, 0.70],
+          [329.63, 0.35], [329.63, 0.35], [329.63, 0.70],
+          [329.63, 0.35], [392.00, 0.35], [261.63, 0.45], [293.66, 0.25], [329.63, 0.95],
+          [0, 0.50]
+        ];
+
+        function playTone(freq, dur) {
+          if (!ctx || freq <= 0) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const osc2 = ctx.createOscillator();
+          const gain = ctx.createGain();
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+
+          // Armónico cristalino sutil (efecto cajita de música / celesta)
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const gain2 = ctx.createGain();
+          gain2.gain.setValueAtTime(0.015, now);
+          gain2.gain.exponentialRampToValueAtTime(0.0001, now + dur * 0.85);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur * 1.15);
+
+          osc.connect(gain);
+          osc2.connect(gain2);
+          gain2.connect(gain);
+          gain.connect(ctx.destination);
+
+          osc.start(now);
+          osc2.start(now);
+          osc.stop(now + dur * 1.2);
+          osc2.stop(now + dur * 1.2);
+        }
+
+        function scheduleNext() {
+          if (!isPlaying) return;
+          const [freq, dur] = NOTES[noteIdx % NOTES.length];
+          noteIdx++;
+          playTone(freq, dur);
+          timerId = setTimeout(scheduleNext, dur * 1000);
+        }
+
+        function updateIcon() {
+          document.getElementById('music-toggle-icon').textContent = isPlaying ? '🔊' : '🔇';
+        }
+
+        return {
+          start() {
+            if (isPlaying) return;
+            try {
+              const AudioCtx = window.AudioContext || window.webkitAudioContext;
+              if (!ctx) ctx = new AudioCtx();
+              if (ctx.state === 'suspended') ctx.resume();
+              isPlaying = true;
+              updateIcon();
+              scheduleNext();
+            } catch (e) {}
+          },
+          stop() {
+            isPlaying = false;
+            clearTimeout(timerId);
+            updateIcon();
+          },
+          toggle() {
+            if (isPlaying) this.stop();
+            else this.start();
+          },
+          isPlaying() { return isPlaying; }
+        };
+      })();
+
+      document.getElementById('music-toggle-btn').addEventListener('click', () => {
+        MusicBox.toggle();
+        showToast(MusicBox.isPlaying() ? 'Melodía navideña activada 🎶' : 'Melodía navideña silenciada', '🎵');
+      });
+
+      // -----------------------------------------------------------------------
+      // 5. UTILIDADES DE FECHA, TOAST Y ENLACES DE SPOTIFY / YOUTUBE
+      // -----------------------------------------------------------------------
+      function isDayUnlocked(day) {
+        if (editMode) return true;
+        const now = new Date();
+        if (now.getMonth() === 11) {
+          return day <= now.getDate();
+        }
+        return false;
+      }
+
+      function getDaysUntil(day) {
+        const now = new Date();
+        const year = now.getFullYear();
+        const target = new Date(year, 11, day, 0, 0, 0);
+        const diff = target.getTime() - now.getTime();
+        return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+      }
+
+      let toastTimer = null;
+      function showToast(msg, icon = '🎀') {
+        const box = document.getElementById('toast-box');
+        document.getElementById('toast-text').textContent = msg;
+        document.getElementById('toast-icon').textContent = icon;
+        box.classList.remove('opacity-0', 'translate-y-4');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.add('opacity-0', 'translate-y-4');
+          box.classList.remove('opacity-100', 'translate-y-0');
+        }, 3200);
+      }
+
+      function parseSongEmbed(url) {
+        if (!url) return null;
+        const u = url.trim();
+        // Spotify: open.spotify.com/track/ID (o album/playlist)
+        const spMatch = u.match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(track|album|playlist)\/([a-zA-Z0-9]+)/);
+        if (spMatch) {
+          return {
+            type: 'iframe',
+            height: 152,
+            src: `https://open.spotify.com/embed/${spMatch[1]}/${spMatch[2]}?utm_source=generator&theme=0`
+          };
+        }
+        // YouTube: youtube.com/watch?v=ID o youtu.be/ID o shorts/ID
+        const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (ytMatch) {
+          return {
+            type: 'iframe',
+            height: 200,
+            src: `https://www.youtube.com/embed/${ytMatch[1]}`
+          };
+        }
+        return null;
+      }
+
+      // -----------------------------------------------------------------------
+      // 6. RENDERIZADO DE PORTADA Y CUADRÍCULA DE 31 DÍAS
+      // -----------------------------------------------------------------------
+      function renderHeader() {
+        document.getElementById('main-title').textContent = appData.title || 'Nuestro Diciembre Mágico';
+        document.getElementById('main-subtitle').textContent = appData.subtitle || '';
+        document.title = (appData.title || 'Calendario') + ' — Diciembre Kawaii';
+
+        const count = openedDays.size;
+        document.getElementById('progress-text').textContent = `${count} de 31`;
+        document.getElementById('progress-bar').style.width = `${Math.round((count / 31) * 100)}%`;
+
+        const banner = document.getElementById('edit-mode-banner');
+        if (editMode) banner.classList.remove('hidden');
+        else banner.classList.add('hidden');
+      }
+
+      function renderCalendarGrid() {
+        const grid = document.getElementById('calendar-grid');
+        grid.innerHTML = '';
+
+        for (let day = 1; day <= 31; day++) {
+          const unlocked = isDayUnlocked(day);
+          const opened = openedDays.has(day);
+          const isPrime = PRIME_DAYS.has(day);
+          const isMult3 = MULT3_DAYS.has(day);
+          const isFestive = (day === 24 || day === 25 || day === 31);
+
+          const card = document.createElement('button');
+          card.type = 'button';
+
+          let bgClasses = 'bg-pastelPink text-cocoaBrown border-blushPink';
+          if (isFestive) {
+            bgClasses = 'bg-gradient-to-br from-cherryRed via-pink-500 to-rose-400 text-white border-warmGold festive-glow';
+          } else if (opened) {
+            bgClasses = 'bg-white text-cocoaBrown border-warmGold opened-glow';
+          } else if (isPrime) {
+            bgClasses = 'bg-gradient-to-br from-white to-pastelPink text-cocoaBrown border-warmGold/80';
+          } else if (isMult3) {
+            bgClasses = 'bg-gradient-to-br from-pastelPink to-blushPink/75 text-cocoaBrown border-cherryRed/45';
+          }
+
+          card.className = `day-card relative rounded-2xl p-2.5 sm:p-3.5 border-2 flex flex-col items-center justify-between min-h-[112px] sm:min-h-[126px] text-center focus:outline-none ${bgClasses} ${unlocked ? 'cursor-pointer' : 'opacity-80'}`;
+
+          // Ícono superior derecho
+          let topRight = '❄️';
+          if (!unlocked) topRight = '🔒';
+          else if (opened) topRight = '💖';
+          else if (isPrime) topRight = '🧩';
+          else if (isMult3) topRight = '🎀';
+
+          // Insignia inferior
+          let badgeHTML = '';
+          if (day === 24) {
+            badgeHTML = `<span class="mt-1 px-2 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-bold">🎄 Nochebuena</span>`;
+          } else if (day === 25) {
+            badgeHTML = `<span class="mt-1 px-2 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-bold">🎅 Navidad</span>`;
+          } else if (day === 31) {
+            badgeHTML = `<span class="mt-1 px-2 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-bold">🎆 Fin de Año</span>`;
+          } else if (isPrime) {
+            badgeHTML = `<span class="mt-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-warmGold/70 text-[10px] font-bold">✨ Puzzle</span>`;
+          } else if (isMult3) {
+            badgeHTML = `<span class="mt-1 px-2 py-0.5 rounded-full bg-cherryRed/15 text-cherryRed border border-cherryRed/30 text-[10px] font-bold">🎀 Mini-juego</span>`;
+          } else {
+            badgeHTML = `<span class="mt-1 text-[10px] font-semibold opacity-65">${opened ? 'Descubierto' : (unlocked ? 'Abrir' : 'Diciembre')}</span>`;
+          }
+
+          card.innerHTML = `
+            <div class="w-full flex items-center justify-between">
+              <span class="text-[10px] font-bold uppercase tracking-wider ${isFestive ? 'text-pink-100' : 'text-cocoaBrown/55'}">Dic</span>
+              <span class="text-xs">${topRight}</span>
+            </div>
+            <div class="font-display text-3xl sm:text-4xl font-bold leading-none my-1 ${isFestive ? 'text-white' : (isPrime || isMult3 ? 'text-cherryRed' : 'text-cocoaBrown')}">
+              ${day}
+            </div>
+            ${badgeHTML}
+          `;
+
+          card.addEventListener('click', () => handleDayCardClick(day));
+          grid.appendChild(card);
+        }
+      }
+
+      function handleDayCardClick(day) {
+        if (!isDayUnlocked(day)) {
+          const left = getDaysUntil(day);
+          const unit = left === 1 ? 'día' : 'días';
+          showToast(`¡Aún no, mi amor! Faltan ${left} ${unit} para la sorpresa del ${day} de diciembre.`, '🎀');
+          return;
+        }
+        openDayModal(day, false);
+      }
+
+      // -----------------------------------------------------------------------
+      // 7. MODAL DEL DÍA (FLUJO JUEGO -> REVELACIÓN + EDICIÓN)
+      // -----------------------------------------------------------------------
+      function openDayModal(day, forcePlayGame = false) {
+        clearActiveCleanups();
+        currentModalDay = day;
+        const info = DAYS_CONTENT[day - 1];
+        const gameMeta = GAME_META[day];
+
+        document.getElementById('modal-day-pill').textContent = `Día ${day}`;
+        document.getElementById('modal-tag-pill').textContent = gameMeta ? (gameMeta.kind === 'puzzle' ? '🧩 Puzzle Lógico' : '🎀 Mini-juego') : info.cat;
+        document.getElementById('modal-date-heading').textContent = `${day} de Diciembre`;
+
+        const modal = document.getElementById('day-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('modal-scroll-body').scrollTop = 0;
+
+        // Mostrar u ocultar panel de edición dentro del día
+        renderDayEditorPanel(day);
+
+        // Decidir si mostrar juego o tarjeta revelada
+        const hasGame = Boolean(gameMeta);
+        const alreadySolved = solvedDays.has(day);
+
+        if (hasGame && (!alreadySolved || forcePlayGame)) {
+          showGameView(day);
+        } else {
+          markDayOpened(day);
+          showRevealView(day);
+        }
+      }
+
+      function closeDayModal() {
+        clearActiveCleanups();
+        currentModalDay = null;
+        // Detener cualquier reproductor local o iframe al cerrar
+        document.getElementById('reveal-song-player').innerHTML = '';
+        const modal = document.getElementById('day-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      document.getElementById('close-day-modal').addEventListener('click', closeDayModal);
+      document.getElementById('day-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'day-modal') closeDayModal();
+      });
+
+      function markDayOpened(day) {
+        if (!openedDays.has(day)) {
+          openedDays.add(day);
+          saveProgress();
+          renderHeader();
+          renderCalendarGrid();
+        }
+      }
+
+      function completeDayGame(day) {
+        clearActiveCleanups();
+        solvedDays.add(day);
+        openedDays.add(day);
+        saveProgress();
+        renderHeader();
+        renderCalendarGrid();
+        showToast('¡Lo lograste! Sorpresa desbloqueada 💖', '🎉');
+        showRevealView(day);
+      }
+
+      function showGameView(day) {
+        const meta = GAME_META[day];
+        document.getElementById('reveal-section').classList.add('hidden');
+        document.getElementById('game-section').classList.remove('hidden');
+        document.getElementById('game-title').textContent = meta.title;
+        document.getElementById('game-subtitle').textContent = meta.subtitle;
+
+        const hintBtn = document.getElementById('game-hint-btn');
+        const skipBtn = document.getElementById('game-skip-btn');
+        hintBtn.onclick = () => showToast(meta.hint, '💡');
+        skipBtn.onclick = () => completeDayGame(day);
+
+        const stage = document.getElementById('game-stage');
+        stage.innerHTML = '';
+        mountGame(day, stage, () => completeDayGame(day));
+      }
+
+      function showRevealView(day) {
+        clearActiveCleanups();
+        const info = DAYS_CONTENT[day - 1];
+        const custom = (appData.days && appData.days[day]) || {};
+        const hasGame = Boolean(GAME_META[day]);
+
+        document.getElementById('game-section').classList.add('hidden');
+        document.getElementById('reveal-section').classList.remove('hidden');
+
+        // Botón "Volver a jugar" si es un día con juego
+        const replayBar = document.getElementById('replay-bar');
+        if (hasGame) {
+          replayBar.classList.remove('hidden');
+          document.getElementById('replay-game-btn').onclick = () => showGameView(day);
+        } else {
+          replayBar.classList.add('hidden');
+        }
+
+        // Fuegos artificiales especiales de Fin de Año (Día 31)
+        const nyWrap = document.getElementById('newyear-fireworks-wrap');
+        if (day === 31) {
+          nyWrap.classList.remove('hidden');
+          requestAnimationFrame(() => startNewYearFireworks());
+        } else {
+          nyWrap.classList.add('hidden');
+        }
+
+        // Foto Polaroid
+        document.getElementById('reveal-photo').src = getDayPhoto(day);
+        document.getElementById('reveal-polaroid-caption').textContent = `♥ ${day} de Diciembre • ${info.cat}`;
+
+        // Dato científico y nota
+        document.getElementById('reveal-science-title').textContent = info.title;
+        document.getElementById('reveal-science-text').textContent = info.science;
+        document.getElementById('reveal-note-text').textContent = (custom.note && custom.note.trim()) ? custom.note : info.defaultNote;
+
+        // Canción dedicada del día
+        const songCard = document.getElementById('reveal-song-card');
+        const songPlayer = document.getElementById('reveal-song-player');
+        songPlayer.innerHTML = '';
+
+        if (custom.songData || custom.songUrl) {
+          songCard.classList.remove('hidden');
+          document.getElementById('reveal-song-title').textContent = custom.songTitle || 'Canción dedicada para ti';
+
+          if (custom.songData) {
+            const audio = document.createElement('audio');
+            audio.controls = true;
+            audio.src = custom.songData;
+            audio.className = 'w-full h-10 rounded-xl';
+            // Pausar cajita de música al darle play al audio local
+            audio.addEventListener('play', () => {
+              if (MusicBox.isPlaying()) MusicBox.stop();
+            });
+            songPlayer.appendChild(audio);
+          } else if (custom.songUrl) {
+            const embed = parseSongEmbed(custom.songUrl);
+            if (embed) {
+              const iframe = document.createElement('iframe');
+              iframe.src = embed.src;
+              iframe.width = '100%';
+              iframe.height = embed.height;
+              iframe.frameBorder = '0';
+              iframe.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
+              iframe.loading = 'lazy';
+              iframe.className = 'rounded-xl bg-white';
+              songPlayer.appendChild(iframe);
+            } else {
+              const link = document.createElement('a');
+              link.href = custom.songUrl;
+              link.target = '_blank';
+              link.rel = 'noopener noreferrer';
+              link.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-cherryRed text-white text-xs font-bold shadow-sm';
+              link.textContent = '🎧 Abrir canción dedicada';
+              songPlayer.appendChild(link);
+            }
+          }
+        } else {
+          songCard.classList.add('hidden');
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // 8. PANEL DE EDICIÓN DENTRO DE CADA DÍA + MODAL PERSONALIZAR + EXPORTACIÓN
+      // -----------------------------------------------------------------------
+      function renderDayEditorPanel(day) {
+        const panel = document.getElementById('day-editor-panel');
+        if (!editMode) {
+          panel.classList.add('hidden');
+          return;
+        }
+        panel.classList.remove('hidden');
+        const custom = (appData.days && appData.days[day]) || {};
+
+        document.getElementById('day-edit-photo-input').value = '';
+        document.getElementById('day-edit-photo-clear').classList.toggle('hidden', !custom.photo);
+        document.getElementById('day-edit-note-input').value = custom.note || '';
+        document.getElementById('day-edit-song-title').value = custom.songTitle || '';
+        document.getElementById('day-edit-song-url').value = custom.songUrl || '';
+        document.getElementById('day-edit-song-file').value = '';
+
+        const statusEl = document.getElementById('day-edit-song-status');
+        const clearSongBtn = document.getElementById('day-edit-song-clear');
+        if (custom.songData) {
+          statusEl.textContent = '✅ Archivo de audio local cargado';
+          clearSongBtn.classList.remove('hidden');
+        } else if (custom.songUrl) {
+          statusEl.textContent = '✅ Enlace de canción guardado';
+          clearSongBtn.classList.remove('hidden');
+        } else {
+          statusEl.textContent = 'Sin canción configurada';
+          clearSongBtn.classList.add('hidden');
+        }
+      }
+
+      // Comprimir foto al subirla
+      document.getElementById('day-edit-photo-input').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !currentModalDay) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            c.getContext('2d').drawImage(img, 0, 0, w, h);
+            const dataUrl = c.toDataURL('image/jpeg', 0.76);
+            if (!appData.days[currentModalDay]) appData.days[currentModalDay] = {};
+            appData.days[currentModalDay].photo = dataUrl;
+            saveAppData();
+            renderDayEditorPanel(currentModalDay);
+            if (!document.getElementById('reveal-section').classList.contains('hidden')) {
+              document.getElementById('reveal-photo').src = dataUrl;
+            }
+            showToast(`Foto guardada para el ${currentModalDay} de diciembre 📸`, '📸');
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('day-edit-photo-clear').addEventListener('click', () => {
+        if (!currentModalDay || !appData.days[currentModalDay]) return;
+        delete appData.days[currentModalDay].photo;
+        saveAppData();
+        renderDayEditorPanel(currentModalDay);
+        document.getElementById('reveal-photo').src = getDayPhoto(currentModalDay);
+        showToast('Foto personalizada eliminada.', '🎀');
+      });
+
+      // Subir audio local (MP3/OGG/M4A)
+      document.getElementById('day-edit-song-file').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || !currentModalDay) return;
+        if (file.size > 6 * 1024 * 1024) {
+          showToast('El audio pesa más de 6 MB. Mejor usa un recorte corto o un enlace de Spotify/YouTube.', '⚠️');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (!appData.days[currentModalDay]) appData.days[currentModalDay] = {};
+          appData.days[currentModalDay].songData = ev.target.result;
+          delete appData.days[currentModalDay].songUrl;
+          if (!appData.days[currentModalDay].songTitle) {
+            appData.days[currentModalDay].songTitle = file.name.replace(/\.[^/.]+$/, '');
+          }
+          saveAppData();
+          renderDayEditorPanel(currentModalDay);
+          if (!document.getElementById('reveal-section').classList.contains('hidden')) {
+            showRevealView(currentModalDay);
+          }
+          showToast('Audio cargado para este día 🎵', '🎵');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('day-edit-song-clear').addEventListener('click', () => {
+        if (!currentModalDay || !appData.days[currentModalDay]) return;
+        delete appData.days[currentModalDay].songData;
+        delete appData.days[currentModalDay].songUrl;
+        delete appData.days[currentModalDay].songTitle;
+        saveAppData();
+        renderDayEditorPanel(currentModalDay);
+        if (!document.getElementById('reveal-section').classList.contains('hidden')) {
+          showRevealView(currentModalDay);
+        }
+        showToast('Canción eliminada de este día.', '🎵');
+      });
+
+      document.getElementById('day-edit-save-btn').addEventListener('click', () => {
+        if (!currentModalDay) return;
+        if (!appData.days[currentModalDay]) appData.days[currentModalDay] = {};
+        const d = appData.days[currentModalDay];
+        d.note = document.getElementById('day-edit-note-input').value.trim();
+        d.songTitle = document.getElementById('day-edit-song-title').value.trim();
+        const urlVal = document.getElementById('day-edit-song-url').value.trim();
+        if (urlVal) {
+          d.songUrl = urlVal;
+          delete d.songData;
+        }
+        saveAppData();
+        renderDayEditorPanel(currentModalDay);
+        if (!document.getElementById('reveal-section').classList.contains('hidden')) {
+          showRevealView(currentModalDay);
+        }
+        showToast(`Cambios del día ${currentModalDay} guardados 💖`, '💾');
+      });
+
+      // Modal de configuración general
+      const settingsModal = document.getElementById('settings-modal');
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        document.getElementById('toggle-edit-mode').checked = editMode;
+        document.getElementById('cfg-title-input').value = appData.title || '';
+        document.getElementById('cfg-subtitle-input').value = appData.subtitle || '';
+        document.getElementById('cfg-wordle-input').value = appData.wordleWord || 'CIELO';
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+
+      function closeSettings() {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      }
+      document.getElementById('close-settings-modal').addEventListener('click', closeSettings);
+      settingsModal.addEventListener('click', (e) => { if (e.target.id === 'settings-modal') closeSettings(); });
+
+      document.getElementById('toggle-edit-mode').addEventListener('change', (e) => {
+        editMode = e.target.checked;
+        renderHeader();
+        renderCalendarGrid();
+        showToast(editMode ? 'Modo Prueba y Edición activado ✨' : 'Bloqueo por fecha real activado 🔒', '⚙️');
+      });
+
+      document.getElementById('cfg-title-input').addEventListener('input', (e) => {
+        appData.title = e.target.value.trim() || 'Nuestro Diciembre Mágico';
+        saveAppData();
+        renderHeader();
+      });
+
+      document.getElementById('cfg-subtitle-input').addEventListener('input', (e) => {
+        appData.subtitle = e.target.value.trim();
+        saveAppData();
+        renderHeader();
+      });
+
+      document.getElementById('cfg-wordle-input').addEventListener('input', (e) => {
+        const clean = e.target.value.toUpperCase().replace(/[^A-ZÑ]/g, '').slice(0, 5);
+        e.target.value = clean;
+        if (clean.length === 5) {
+          appData.wordleWord = clean;
+          saveAppData();
+        }
+      });
+
+      // Exportar HTML autocontenido con PRELOADED_DATA actualizado
+      document.getElementById('export-final-btn').addEventListener('click', () => {
+        try {
+          const clone = document.documentElement.cloneNode(true);
+          // Limpiar estado visual de modales y banners en el clon
+          const dm = clone.querySelector('#day-modal');
+          if (dm) { dm.classList.add('hidden'); dm.classList.remove('flex'); }
+          const sm = clone.querySelector('#settings-modal');
+          if (sm) { sm.classList.add('hidden'); sm.classList.remove('flex'); }
+          const eb = clone.querySelector('#edit-mode-banner');
+          if (eb) eb.classList.add('hidden');
+          const sp = clone.querySelector('#reveal-song-player');
+          if (sp) sp.innerHTML = '';
+          const gs = clone.querySelector('#game-stage');
+          if (gs) gs.innerHTML = '';
+          const cb = clone.querySelector('body');
+          if (cb) cb.style.overflow = '';
+
+          // Reemplazar PRELOADED_DATA de forma segura
+          const dataScript = clone.querySelector('#preloaded-data-script');
+          if (dataScript) {
+            const safeJson = JSON.stringify(appData, null, 2).replace(/<\/script>/gi, '<\\/script>');
+            dataScript.textContent = `\n    const PRELOADED_DATA = /*PRELOADED_START*/${safeJson}/*PRELOADED_END*/;\n  `;
+          }
+
+          const finalHtml = '<!DOCTYPE html>\n' + clone.outerHTML;
+          const blob = new Blob([finalHtml], { type: 'text/html;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'Calendario_Para_Ti.html';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('¡Archivo listo para ella descargado! 🎁', '🎁');
+        } catch (err) {
+          console.error(err);
+          showToast('Hubo un problema al exportar el archivo.', '⚠️');
+        }
+      });
+
+      // -----------------------------------------------------------------------
+      // 9. FUEGOS ARTIFICIALES DE FIN DE AÑO (DÍA 31 EN CANVAS)
+      // -----------------------------------------------------------------------
+      function startNewYearFireworks() {
+        const canvas = document.getElementById('newyear-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const parent = canvas.parentElement;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let w = 0, h = 0;
+
+        function resize() {
+          w = parent.clientWidth;
+          h = parent.clientHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+
+        const sparks = [];
+        function burst(tx, ty) {
+          const colors = ['#FF7AA2', '#FFD6E0', '#D4AF37', '#FFF8F5', '#D9385A'];
+          const color = colors[Math.floor(Math.random() * colors.length)];
+          const count = 42;
+          for (let i = 0; i < count; i++) {
+            const a = (Math.PI * 2 * i) / count;
+            const hx = 16 * Math.pow(Math.sin(a), 3);
+            const hy = -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a));
+            sparks.push({ x: tx, y: ty, vx: hx * 0.16, vy: hy * 0.16, alpha: 1, color, r: Math.random() * 2 + 1.5 });
+          }
+        }
+
+        const onTap = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+          const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+          burst(cx, cy);
+        };
+        canvas.addEventListener('pointerdown', onTap);
+        window.addEventListener('resize', resize);
+
+        burst(w * 0.5, h * 0.42);
+        let raf = null;
+        function loop() {
+          ctx.fillStyle = 'rgba(28, 16, 34, 0.22)';
+          ctx.fillRect(0, 0, w, h);
+          if (Math.random() > 0.96) burst(w * (0.2 + Math.random() * 0.6), h * (0.2 + Math.random() * 0.45));
+
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            s.x += s.vx; s.y += s.vy; s.vy += 0.032; s.alpha -= 0.015;
+            if (s.alpha <= 0) { sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = s.alpha;
+            ctx.fillStyle = s.color;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          raf = requestAnimationFrame(loop);
+        }
+        loop();
+
+        activeCleanupFns.push(() => {
+          cancelAnimationFrame(raf);
+          canvas.removeEventListener('pointerdown', onTap);
+          window.removeEventListener('resize', resize);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 10. MOTOR DE LOS 20 JUEGOS INTERACTIVOS
+      // -----------------------------------------------------------------------
+      function mountGame(day, container, onWin) {
+        switch (day) {
+          // 11 Días Primos (Puzzles de lógica)
+          case 2:  return gameSlidingPuzzle(day, container, onWin);
+          case 3:  return gameWordSearch(container, onWin);
+          case 5:  return gameNonogram(container, onWin);
+          case 7:  return gameLightsOut(container, onWin);
+          case 11: return gameWordle(container, onWin);
+          case 13: return gameMinesweeper(container, onWin);
+          case 17: return gameMiniSudoku(container, onWin);
+          case 19: return gameFlowFree(container, onWin);
+          case 23: return gameRotatePhoto(day, container, onWin);
+          case 29: return gameMastermind(container, onWin);
+          case 31: return gameMidnightLock(container, onWin);
+          // 9 Días Múltiplos de 3 no primos (Mini-juegos rápidos)
+          case 6:  return gameMemory(container, onWin);
+          case 9:  return gameSwapPhoto(day, container, onWin);
+          case 12: return gameCatchGifts(container, onWin);
+          case 15: return gameConstellation(container, onWin);
+          case 18: return gameUnscramblePhrase(container, onWin);
+          case 21: return gameFlappyBow(container, onWin);
+          case 24: return gameSimonSays(container, onWin);
+          case 27: return gamePopBubbles(container, onWin);
+          case 30: return gameScratchReveal(day, container, onWin);
+          default: onWin();
+        }
+      }
+
+      // === DÍA 2: PUZZLE DESLIZANTE 3x3 (con movimientos válidos garantizados) ===
+      function gameSlidingPuzzle(day, container, onWin) {
+        const imgUrl = getDayPhoto(day);
+        // Estado resuelto: [0,1,2,3,4,5,6,7,8] donde 8 es el espacio vacío
+        let tiles = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        let emptyIdx = 8;
+
+        // Mezclar con 38 movimientos válidos desde el estado resuelto
+        let prevEmpty = -1;
+        for (let step = 0; step < 38; step++) {
+          const r = Math.floor(emptyIdx / 3), c = emptyIdx % 3;
+          const neighbors = [];
+          if (r > 0) neighbors.push(emptyIdx - 3);
+          if (r < 2) neighbors.push(emptyIdx + 3);
+          if (c > 0) neighbors.push(emptyIdx - 1);
+          if (c < 2) neighbors.push(emptyIdx + 1);
+          const filtered = neighbors.filter(n => n !== prevEmpty);
+          const pick = filtered[Math.floor(Math.random() * filtered.length)];
+          tiles[emptyIdx] = tiles[pick];
+          tiles[pick] = 8;
+          prevEmpty = emptyIdx;
+          emptyIdx = pick;
+        }
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-1.5 w-64 h-64 sm:w-72 sm:h-72 bg-pastelPink p-2 rounded-2xl border border-blushPink game-surface';
+        container.appendChild(grid);
+
+        function render() {
+          grid.innerHTML = '';
+          tiles.forEach((val, idx) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'relative w-full h-full rounded-xl overflow-hidden border transition-transform active:scale-95';
+            if (val === 8) {
+              btn.className += ' bg-white/60 border-dashed border-blushPink';
+            } else {
+              const origR = Math.floor(val / 3), origC = val % 3;
+              btn.style.backgroundImage = `url("${imgUrl}")`;
+              btn.style.backgroundSize = '300% 300%';
+              btn.style.backgroundPosition = `${origC * 50}% ${origR * 50}%`;
+              btn.className += val === idx ? ' border-warmGold border-2' : ' border-white shadow-sm';
+              btn.innerHTML = `<span class="absolute bottom-1 right-1 bg-white/80 text-cocoaBrown text-[10px] font-bold px-1.5 rounded-full">${val + 1}</span>`;
+            }
+            btn.addEventListener('click', () => {
+              const r = Math.floor(idx / 3), c = idx % 3;
+              const er = Math.floor(emptyIdx / 3), ec = emptyIdx % 3;
+              if (Math.abs(r - er) + Math.abs(c - ec) === 1) {
+                tiles[emptyIdx] = tiles[idx];
+                tiles[idx] = 8;
+                emptyIdx = idx;
+                render();
+                if (tiles.every((v, i) => v === i)) {
+                  setTimeout(onWin, 320);
+                }
+              }
+            });
+            grid.appendChild(btn);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 3: SOPA DE LETRAS 8x8 ===
+      function gameWordSearch(container, onWin) {
+        const WORDS = ['AMOR', 'BESO', 'CIELO', 'MAGIA', 'NIEVE', 'LUZ'];
+        // Tablero fijo 8x8 diseñado sin colisiones
+        const GRID = [
+          'A M O R K L U Z',
+          'N B E S O P R T',
+          'I C I E L O V W',
+          'E M A G I A X Y',
+          'V S D F G H J Q',
+          'E Z X C V B N M',
+          'P R T Y U I O P',
+          'K A W A I I S D'
+        ].map(row => row.split(' '));
+
+        const found = new Set();
+        const foundCells = new Set();
+        let startCell = null;
+
+        const wordListEl = document.createElement('div');
+        wordListEl.className = 'flex flex-wrap justify-center gap-2 mb-3';
+        container.appendChild(wordListEl);
+
+        const board = document.createElement('div');
+        board.className = 'grid grid-cols-8 gap-1 w-full max-w-[300px] game-surface';
+        container.appendChild(board);
+
+        const infoEl = document.createElement('p');
+        infoEl.className = 'text-[11px] font-semibold text-cocoaBrown/70 mt-2';
+        infoEl.textContent = 'Toca la primera letra y luego la última letra de cada palabra.';
+        container.appendChild(infoEl);
+
+        function renderWordList() {
+          wordListEl.innerHTML = '';
+          WORDS.forEach(w => {
+            const span = document.createElement('span');
+            span.className = found.has(w)
+              ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold line-through'
+              : 'px-2.5 py-0.5 rounded-full bg-pastelPink text-cherryRed border border-blushPink text-xs font-bold';
+            span.textContent = w;
+            wordListEl.appendChild(span);
+          });
+        }
+
+        function checkSelection(r1, c1, r2, c2) {
+          const dr = Math.sign(r2 - r1);
+          const dc = Math.sign(c2 - c1);
+          if (r1 !== r2 && c1 !== c2 && Math.abs(r2 - r1) !== Math.abs(c2 - c1)) return false;
+          const len = Math.max(Math.abs(r2 - r1), Math.abs(c2 - c1)) + 1;
+          let str = '';
+          const coords = [];
+          for (let i = 0; i < len; i++) {
+            const r = r1 + dr * i, c = c1 + dc * i;
+            str += GRID[r][c];
+            coords.push(`${r},${c}`);
+          }
+          const rev = str.split('').reverse().join('');
+          const match = WORDS.find(w => !found.has(w) && (w === str || w === rev));
+          if (match) {
+            found.add(match);
+            coords.forEach(k => foundCells.add(k));
+            renderWordList();
+            renderBoard();
+            if (found.size === WORDS.length) setTimeout(onWin, 350);
+            return true;
+          }
+          return false;
+        }
+
+        function renderBoard() {
+          board.innerHTML = '';
+          for (let r = 0; r < 8; r++) {
+            for (let c = 0; c < 8; c++) {
+              const key = `${r},${c}`;
+              const isStart = startCell && startCell.r === r && startCell.c === c;
+              const isFound = foundCells.has(key);
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.textContent = GRID[r][c];
+              btn.className = `aspect-square rounded-lg font-display font-bold text-sm flex items-center justify-center border transition-colors ${
+                isStart ? 'bg-cherryRed text-white border-cherryRed scale-105'
+                : isFound ? 'bg-amber-100 text-amber-900 border-warmGold'
+                : 'bg-warmCream text-cocoaBrown border-blushPink hover:bg-pastelPink'
+              }`;
+              btn.addEventListener('click', () => {
+                if (!startCell) {
+                  startCell = { r, c };
+                  renderBoard();
+                } else {
+                  const ok = checkSelection(startCell.r, startCell.c, r, c);
+                  startCell = null;
+                  if (!ok) renderBoard();
+                }
+              });
+              board.appendChild(btn);
+            }
+          }
+        }
+        renderWordList();
+        renderBoard();
+      }
+
+      // === DÍA 5: NONOGRAMA / PICROSS 5x5 (Corazón) ===
+      function gameNonogram(container, onWin) {
+        const SOL = [
+          [0, 1, 0, 1, 0],
+          [1, 1, 1, 1, 1],
+          [1, 1, 1, 1, 1],
+          [0, 1, 1, 1, 0],
+          [0, 0, 1, 0, 0]
+        ];
+        const ROW_CLUES = ['1 1', '5', '5', '3', '1'];
+        const COL_CLUES = ['2', '4', '4', '4', '2'];
+
+        // 0 = vacío, 1 = pintado, 2 = X
+        const state = Array.from({ length: 5 }, () => Array(5).fill(0));
+        let mode = 1; // 1 = pintar, 2 = marcar X
+
+        const bar = document.createElement('div');
+        bar.className = 'flex gap-2 mb-3';
+        const btnFill = document.createElement('button');
+        const btnMark = document.createElement('button');
+        btnFill.type = 'button'; btnMark.type = 'button';
+
+        function updateModeBtns() {
+          btnFill.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold border ${mode === 1 ? 'bg-cherryRed text-white border-cherryRed' : 'bg-pastelPink text-cocoaBrown border-blushPink'}`;
+          btnFill.textContent = '💗 Pintar';
+          btnMark.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold border ${mode === 2 ? 'bg-cocoaBrown text-white border-cocoaBrown' : 'bg-pastelPink text-cocoaBrown border-blushPink'}`;
+          btnMark.textContent = '✕ Marcar X';
+        }
+        btnFill.onclick = () => { mode = 1; updateModeBtns(); };
+        btnMark.onclick = () => { mode = 2; updateModeBtns(); };
+        bar.append(btnFill, btnMark);
+        container.appendChild(bar);
+        updateModeBtns();
+
+        const table = document.createElement('div');
+        table.className = 'grid grid-cols-6 gap-1.5 items-center justify-items-center game-surface';
+        container.appendChild(table);
+
+        function render() {
+          table.innerHTML = '';
+          // Esquina vacía
+          table.appendChild(document.createElement('div'));
+          // Pistas de columnas
+          COL_CLUES.forEach(clue => {
+            const d = document.createElement('div');
+            d.className = 'text-xs font-bold text-cherryRed text-center';
+            d.textContent = clue;
+            table.appendChild(d);
+          });
+          for (let r = 0; r < 5; r++) {
+            const rc = document.createElement('div');
+            rc.className = 'text-xs font-bold text-cherryRed pr-1 text-right w-full';
+            rc.textContent = ROW_CLUES[r];
+            table.appendChild(rc);
+
+            for (let c = 0; c < 5; c++) {
+              const cell = document.createElement('button');
+              cell.type = 'button';
+              const v = state[r][c];
+              cell.className = `w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 font-bold text-sm flex items-center justify-center transition-all ${
+                v === 1 ? 'bg-cherryRed border-cherryRed text-white scale-95'
+                : v === 2 ? 'bg-pastelPink border-blushPink text-cocoaBrown/60'
+                : 'bg-warmCream border-blushPink hover:bg-pastelPink'
+              }`;
+              cell.textContent = v === 2 ? '✕' : (v === 1 ? '♥' : '');
+              cell.onclick = () => {
+                state[r][c] = state[r][c] === mode ? 0 : mode;
+                render();
+                const solved = SOL.every((row, ri) => row.every((val, ci) => (state[ri][ci] === 1 ? 1 : 0) === val));
+                if (solved) setTimeout(onWin, 320);
+              };
+              table.appendChild(cell);
+            }
+          }
+        }
+        render();
+      }
+
+      // === DÍA 7: LIGHTS OUT 3x3 (Enciende el Árbol) ===
+      function gameLightsOut(container, onWin) {
+        // Estado objetivo: todas encendidas (true). Generamos en reversa con 4 toques aleatorios
+        const board = Array(9).fill(true);
+        function toggle(idx) {
+          const r = Math.floor(idx / 3), c = idx % 3;
+          [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(([nr, nc]) => {
+            if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) {
+              board[nr * 3 + nc] = !board[nr * 3 + nc];
+            }
+          });
+        }
+        const picks = [0, 4, 2, 7];
+        picks.forEach(p => toggle(p));
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-3 p-4 rounded-2xl bg-gradient-to-b from-pastelPink to-blushPink/50 border border-blushPink';
+        container.appendChild(grid);
+
+        function render() {
+          grid.innerHTML = '';
+          board.forEach((lit, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 flex items-center justify-center text-2xl transition-all active:scale-90 ${
+              lit
+                ? 'bg-gradient-to-br from-amber-300 via-warmGold to-cherryRed border-white shadow-[0_0_18px_rgba(212,175,55,0.7)]'
+                : 'bg-cocoaBrown/20 border-cocoaBrown/30 opacity-65'
+            }`;
+            b.textContent = lit ? '✨' : '⚪';
+            b.onclick = () => {
+              toggle(i);
+              render();
+              if (board.every(Boolean)) setTimeout(onWin, 350);
+            };
+            grid.appendChild(b);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 11: WORDLE ROMÁNTICO (5 letras, 6 intentos, teclado con Ñ) ===
+      function gameWordle(container, onWin) {
+        const SECRET = (appData.wordleWord && appData.wordleWord.length === 5 ? appData.wordleWord : 'CIELO').toUpperCase();
+        const MAX_ROWS = 6;
+        let guesses = [];
+        let current = '';
+
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid grid-rows-6 gap-1.5 mb-3';
+        container.appendChild(gridEl);
+
+        const kbEl = document.createElement('div');
+        kbEl.className = 'w-full max-w-sm space-y-1.5';
+        container.appendChild(kbEl);
+
+        const keyStatus = {};
+
+        function evalGuess(guess) {
+          const res = Array(5).fill('absent');
+          const secArr = SECRET.split('');
+          const gArr = guess.split('');
+          for (let i = 0; i < 5; i++) {
+            if (gArr[i] === secArr[i]) { res[i] = 'correct'; secArr[i] = null; gArr[i] = null; }
+          }
+          for (let i = 0; i < 5; i++) {
+            if (gArr[i]) {
+              const idx = secArr.indexOf(gArr[i]);
+              if (idx !== -1) { res[i] = 'present'; secArr[idx] = null; }
+            }
+          }
+          return res;
+        }
+
+        function renderGrid() {
+          gridEl.innerHTML = '';
+          for (let r = 0; r < MAX_ROWS; r++) {
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-5 gap-1.5';
+            const word = guesses[r] ? guesses[r].word : (r === guesses.length ? current : '');
+            const evals = guesses[r] ? guesses[r].evals : null;
+            for (let c = 0; c < 5; c++) {
+              const box = document.createElement('div');
+              const ch = word[c] || '';
+              let cls = 'bg-warmCream border-blushPink text-cocoaBrown';
+              if (evals) {
+                if (evals[c] === 'correct') cls = 'bg-emerald-500 border-emerald-500 text-white';
+                else if (evals[c] === 'present') cls = 'bg-amber-400 border-amber-400 text-white';
+                else cls = 'bg-cocoaBrown/55 border-cocoaBrown/55 text-white';
+              } else if (ch) {
+                cls = 'bg-white border-cherryRed text-cocoaBrown';
+              }
+              box.className = `w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 font-display font-bold text-lg flex items-center justify-center ${cls}`;
+              box.textContent = ch;
+              row.appendChild(box);
+            }
+            gridEl.appendChild(row);
+          }
+        }
+
+        function submit() {
+          if (current.length < 5) {
+            showToast('Escribe una palabra de 5 letras.', '✏️');
+            return;
+          }
+          const evals = evalGuess(current);
+          guesses.push({ word: current, evals });
+          current.split('').forEach((ch, i) => {
+            const st = evals[i];
+            if (st === 'correct' || (st === 'present' && keyStatus[ch] !== 'correct') || !keyStatus[ch]) {
+              keyStatus[ch] = st;
+            }
+          });
+          const won = current === SECRET;
+          current = '';
+          renderGrid();
+          renderKb();
+          if (won) {
+            setTimeout(onWin, 400);
+          } else if (guesses.length >= MAX_ROWS) {
+            showToast(`La palabra era ${SECRET}. ¡Inténtalo de nuevo!`, '💖');
+            setTimeout(() => { guesses = []; current = ''; Object.keys(keyStatus).forEach(k => delete keyStatus[k]); renderGrid(); renderKb(); }, 1500);
+          }
+        }
+
+        const ROWS_KB = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM'];
+        function renderKb() {
+          kbEl.innerHTML = '';
+          ROWS_KB.forEach((rStr, ri) => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-center gap-1';
+            if (ri === 2) {
+              const enter = document.createElement('button');
+              enter.type = 'button';
+              enter.textContent = 'OK';
+              enter.className = 'px-2.5 h-9 rounded-lg bg-cherryRed text-white font-bold text-xs';
+              enter.onclick = submit;
+              row.appendChild(enter);
+            }
+            rStr.split('').forEach(ch => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.textContent = ch;
+              const st = keyStatus[ch];
+              let cls = 'bg-pastelPink text-cocoaBrown border-blushPink';
+              if (st === 'correct') cls = 'bg-emerald-500 text-white border-emerald-500';
+              else if (st === 'present') cls = 'bg-amber-400 text-white border-amber-400';
+              else if (st === 'absent') cls = 'bg-cocoaBrown/40 text-white border-transparent';
+              b.className = `flex-1 max-w-[32px] h-9 rounded-lg border font-bold text-xs ${cls}`;
+              b.onclick = () => { if (current.length < 5) { current += ch; renderGrid(); } };
+              row.appendChild(b);
+            });
+            if (ri === 2) {
+              const del = document.createElement('button');
+              del.type = 'button';
+              del.textContent = '⌫';
+              del.className = 'px-2.5 h-9 rounded-lg bg-blushPink text-cocoaBrown font-bold text-xs';
+              del.onclick = () => { current = current.slice(0, -1); renderGrid(); };
+              row.appendChild(del);
+            }
+            kbEl.appendChild(row);
+          });
+        }
+
+        const onKey = (e) => {
+          if (e.key === 'Enter') submit();
+          else if (e.key === 'Backspace') { current = current.slice(0, -1); renderGrid(); }
+          else if (/^[a-zA-ZñÑ]$/.test(e.key) && current.length < 5) { current += e.key.toUpperCase(); renderGrid(); }
+        };
+        window.addEventListener('keydown', onKey);
+        activeCleanupFns.push(() => window.removeEventListener('keydown', onKey));
+
+        renderGrid();
+        renderKb();
+      }
+
+      // === DÍA 13: BUSCAMINAS KAWAII (6x6, 6 bolitas de nieve) ===
+      function gameMinesweeper(container, onWin) {
+        const SIZE = 6, MINES = 6;
+        let cells = [];
+        let flagMode = false;
+        let firstClick = true;
+
+        function initBoard(safeIdx) {
+          cells = Array.from({ length: SIZE * SIZE }, () => ({ mine: false, open: false, flag: false, count: 0 }));
+          let placed = 0;
+          while (placed < MINES) {
+            const idx = Math.floor(Math.random() * SIZE * SIZE);
+            if (idx !== safeIdx && !cells[idx].mine) {
+              cells[idx].mine = true;
+              placed++;
+            }
+          }
+          for (let i = 0; i < SIZE * SIZE; i++) {
+            if (cells[i].mine) continue;
+            const r = Math.floor(i / SIZE), c = i % SIZE;
+            let cnt = 0;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && cells[nr * SIZE + nc].mine) cnt++;
+              }
+            }
+            cells[i].count = cnt;
+          }
+        }
+        initBoard(-1);
+
+        const bar = document.createElement('div');
+        bar.className = 'flex gap-2 mb-3';
+        const btnDig = document.createElement('button');
+        const btnFlag = document.createElement('button');
+        btnDig.type = 'button'; btnFlag.type = 'button';
+        function updateBtns() {
+          btnDig.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold border ${!flagMode ? 'bg-cherryRed text-white border-cherryRed' : 'bg-pastelPink text-cocoaBrown border-blushPink'}`;
+          btnDig.textContent = '✨ Descubrir';
+          btnFlag.className = `px-3.5 py-1.5 rounded-xl text-xs font-bold border ${flagMode ? 'bg-warmGold text-white border-warmGold' : 'bg-pastelPink text-cocoaBrown border-blushPink'}`;
+          btnFlag.textContent = '🎀 Poner Moño';
+        }
+        btnDig.onclick = () => { flagMode = false; updateBtns(); };
+        btnFlag.onclick = () => { flagMode = true; updateBtns(); };
+        bar.append(btnDig, btnFlag);
+        container.appendChild(bar);
+        updateBtns();
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-6 gap-1.5 game-surface';
+        container.appendChild(grid);
+
+        function floodOpen(idx) {
+          if (cells[idx].open || cells[idx].flag) return;
+          cells[idx].open = true;
+          if (cells[idx].count === 0 && !cells[idx].mine) {
+            const r = Math.floor(idx / SIZE), c = idx % SIZE;
+            for (let dr = -1; dr <= 1; dr++) {
+              for (let dc = -1; dc <= 1; dc++) {
+                const nr = r + dr, nc = c + dc;
+                if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) floodOpen(nr * SIZE + nc);
+              }
+            }
+          }
+        }
+
+        function render() {
+          grid.innerHTML = '';
+          cells.forEach((cell, i) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `w-10 h-10 sm:w-11 sm:h-11 rounded-xl border-2 font-display font-bold text-sm flex items-center justify-center transition-all ${
+              cell.open
+                ? (cell.mine ? 'bg-sky-100 border-sky-300' : 'bg-white border-blushPink/60 text-cherryRed')
+                : 'bg-pastelPink border-blushPink hover:bg-blushPink shadow-sm'
+            }`;
+            if (cell.open) {
+              b.textContent = cell.mine ? '❄️' : (cell.count > 0 ? cell.count : '');
+            } else if (cell.flag) {
+              b.textContent = '🎀';
+            }
+            b.onclick = () => {
+              if (cell.open) return;
+              if (flagMode) {
+                cell.flag = !cell.flag;
+                render();
+                return;
+              }
+              if (cell.flag) return;
+              if (firstClick) {
+                firstClick = false;
+                initBoard(i);
+              }
+              if (cells[i].mine) {
+                cells[i].open = true;
+                render();
+                showToast('¡Ups, pisaste una bolita de nieve! Reiniciando tablero...', '❄️');
+                setTimeout(() => { firstClick = true; initBoard(-1); render(); }, 950);
+                return;
+              }
+              floodOpen(i);
+              render();
+              const safeOpened = cells.filter(c => !c.mine && c.open).length;
+              if (safeOpened === SIZE * SIZE - MINES) setTimeout(onWin, 350);
+            };
+            grid.appendChild(b);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 17: MINI SUDOKU 6x6 (Bloques de 2x3) ===
+      function gameMiniSudoku(container, onWin) {
+        const SOL = [
+          [1, 2, 3, 4, 5, 6],
+          [4, 5, 6, 1, 2, 3],
+          [2, 3, 1, 6, 4, 5],
+          [5, 6, 4, 3, 1, 2],
+          [3, 1, 2, 5, 6, 4],
+          [6, 4, 5, 2, 3, 1]
+        ];
+        // Pistas prellenadas (0 = vacío)
+        const PUZZLE = [
+          [1, 0, 3, 0, 5, 6],
+          [0, 5, 0, 1, 0, 3],
+          [2, 0, 1, 6, 0, 5],
+          [5, 6, 0, 3, 1, 0],
+          [3, 0, 2, 0, 6, 4],
+          [6, 4, 5, 2, 0, 1]
+        ];
+
+        const board = PUZZLE.map(r => r.slice());
+        let selected = null;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-6 gap-1 bg-blushPink p-1.5 rounded-2xl mb-3 game-surface';
+        container.appendChild(grid);
+
+        const pad = document.createElement('div');
+        pad.className = 'flex gap-1.5 justify-center';
+        container.appendChild(pad);
+
+        function render() {
+          grid.innerHTML = '';
+          for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 6; c++) {
+              const fixed = PUZZLE[r][c] !== 0;
+              const isSel = selected && selected.r === r && selected.c === c;
+              const val = board[r][c];
+              const b = document.createElement('button');
+              b.type = 'button';
+              const thickRight = c === 2 ? 'mr-1' : '';
+              const thickBottom = (r === 1 || r === 3) ? 'mb-1' : '';
+              b.className = `w-10 h-10 sm:w-11 sm:h-11 rounded-lg font-display font-bold text-base flex items-center justify-center border-2 ${thickRight} ${thickBottom} ${
+                fixed ? 'bg-pastelPink text-cocoaBrown border-transparent'
+                : isSel ? 'bg-cherryRed text-white border-cherryRed'
+                : 'bg-white text-cherryRed border-white hover:border-cherryRed/50'
+              }`;
+              b.textContent = val || '';
+              if (!fixed) {
+                b.onclick = () => { selected = { r, c }; render(); };
+              }
+              grid.appendChild(b);
+            }
+          }
+        }
+
+        for (let n = 1; n <= 6; n++) {
+          const nb = document.createElement('button');
+          nb.type = 'button';
+          nb.textContent = n;
+          nb.className = 'w-10 h-10 rounded-xl bg-pastelPink hover:bg-cherryRed hover:text-white border border-blushPink font-display font-bold text-base text-cocoaBrown transition-colors';
+          nb.onclick = () => {
+            if (!selected) { showToast('Toca primero una casilla blanca.', '👆'); return; }
+            board[selected.r][selected.c] = n;
+            render();
+            if (board.every((row, ri) => row.every((v, ci) => v === SOL[ri][ci]))) {
+              setTimeout(onWin, 320);
+            }
+          };
+          pad.appendChild(nb);
+        }
+        render();
+      }
+
+      // === DÍA 19: CONECTA LOS COLORES (Flow Free 5x5) ===
+      function gameFlowFree(container, onWin) {
+        // 4 pares con solución garantizada en 5x5
+        const COLORS = {
+          1: { hex: '#D9385A', name: 'Cereza' },
+          2: { hex: '#D4AF37', name: 'Dorado' },
+          3: { hex: '#3B82F6', name: 'Cielo' },
+          4: { hex: '#10B981', name: 'Pino' }
+        };
+        const ENDPOINTS = {
+          '0,0': 1, '3,2': 1,
+          '0,4': 2, '4,4': 2,
+          '1,1': 3, '4,0': 3,
+          '2,2': 4, '4,2': 4
+        };
+
+        const paths = { 1: [], 2: [], 3: [], 4: [] };
+        let activeColor = null;
+        let isDragging = false;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-5 gap-1.5 p-2.5 bg-pastelPink rounded-2xl border border-blushPink game-surface';
+        container.appendChild(grid);
+
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.textContent = 'Limpiar caminos';
+        resetBtn.className = 'mt-3 px-3 py-1 rounded-xl bg-warmCream border border-blushPink text-xs font-bold text-cocoaBrown hover:text-cherryRed';
+        resetBtn.onclick = () => { [1, 2, 3, 4].forEach(c => paths[c] = []); render(); };
+        container.appendChild(resetBtn);
+
+        function colorAt(key) {
+          if (ENDPOINTS[key]) return ENDPOINTS[key];
+          for (const c of [1, 2, 3, 4]) {
+            if (paths[c].includes(key)) return c;
+          }
+          return null;
+        }
+
+        function isAdj(k1, k2) {
+          const [r1, c1] = k1.split(',').map(Number);
+          const [r2, c2] = k2.split(',').map(Number);
+          return Math.abs(r1 - r2) + Math.abs(c1 - c2) === 1;
+        }
+
+        function checkWin() {
+          return [1, 2, 3, 4].every(c => {
+            const p = paths[c];
+            if (p.length < 2) return false;
+            return ENDPOINTS[p[0]] === c && ENDPOINTS[p[p.length - 1]] === c && p[0] !== p[p.length - 1];
+          });
+        }
+
+        function stepTo(key) {
+          if (!activeColor) return;
+          const p = paths[activeColor];
+          const last = p[p.length - 1];
+          if (key === last) return;
+          // Retroceder si toca la anterior
+          if (p.length >= 2 && p[p.length - 2] === key) {
+            p.pop();
+            render();
+            return;
+          }
+          if (!isAdj(last, key)) return;
+          // No cruzar otro endpoint distinto
+          if (ENDPOINTS[key] && ENDPOINTS[key] !== activeColor) return;
+          // No pisar otro camino activo
+          for (const c of [1, 2, 3, 4]) {
+            if (c !== activeColor && paths[c].includes(key)) return;
+          }
+          if (!p.includes(key)) {
+            p.push(key);
+            render();
+            if (checkWin()) {
+              isDragging = false;
+              activeColor = null;
+              setTimeout(onWin, 320);
+            }
+          }
+        }
+
+        function render() {
+          grid.innerHTML = '';
+          for (let r = 0; r < 5; r++) {
+            for (let c = 0; c < 5; c++) {
+              const key = `${r},${c}`;
+              const ep = ENDPOINTS[key];
+              const col = colorAt(key);
+              const cell = document.createElement('div');
+              cell.dataset.key = key;
+              cell.className = 'w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-white border border-blushPink flex items-center justify-center relative cursor-pointer';
+              if (col && !ep) {
+                cell.style.backgroundColor = COLORS[col].hex + '35';
+                cell.innerHTML = `<div class="w-4 h-4 rounded-full" style="background:${COLORS[col].hex}"></div>`;
+              }
+              if (ep) {
+                cell.innerHTML = `<div class="w-8 h-8 rounded-full border-2 border-white shadow-md flex items-center justify-center text-white text-xs font-bold" style="background:${COLORS[ep].hex}">♥</div>`;
+              }
+              cell.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (ep) {
+                  activeColor = ep;
+                  paths[ep] = [key];
+                  isDragging = true;
+                  render();
+                } else if (col) {
+                  activeColor = col;
+                  const idx = paths[col].indexOf(key);
+                  paths[col] = paths[col].slice(0, idx + 1);
+                  isDragging = true;
+                  render();
+                }
+              });
+              grid.appendChild(cell);
+            }
+          }
+        }
+
+        const onPointerMove = (e) => {
+          if (!isDragging || !activeColor) return;
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const cell = el && el.closest('[data-key]');
+          if (cell) stepTo(cell.dataset.key);
+        };
+        const onPointerUp = () => { isDragging = false; };
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        activeCleanupFns.push(() => {
+          window.removeEventListener('pointermove', onPointerMove);
+          window.removeEventListener('pointerup', onPointerUp);
+        });
+
+        render();
+      }
+
+      // === DÍA 23: ENDEREZA LA FOTO (4x4 — 16 piezas giradas) ===
+      function gameRotatePhoto(day, container, onWin) {
+        const imgUrl = getDayPhoto(day);
+        const rots = Array.from({ length: 16 }, () => [90, 180, 270][Math.floor(Math.random() * 3)]);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-4 gap-1 w-64 h-64 sm:w-72 sm:h-72 bg-pastelPink p-1.5 rounded-2xl border border-blushPink game-surface';
+        container.appendChild(grid);
+
+        function render() {
+          grid.innerHTML = '';
+          rots.forEach((deg, i) => {
+            const r = Math.floor(i / 4), c = i % 4;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `w-full h-full rounded-lg overflow-hidden border transition-transform duration-200 ${deg % 360 === 0 ? 'border-warmGold border-2' : 'border-white'}`;
+            btn.style.backgroundImage = `url("${imgUrl}")`;
+            btn.style.backgroundSize = '400% 400%';
+            btn.style.backgroundPosition = `${(c * 100) / 3}% ${(r * 100) / 3}%`;
+            btn.style.transform = `rotate(${deg}deg)`;
+            btn.onclick = () => {
+              rots[i] = (rots[i] + 90) % 360;
+              render();
+              if (rots.every(d => d % 360 === 0)) setTimeout(onWin, 320);
+            };
+            grid.appendChild(btn);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 29: CÓDIGO SECRETO (MASTERMIND — 4 colores de 6, 8 intentos) ===
+      function gameMastermind(container, onWin) {
+        const PALETTE = ['#D9385A', '#D4AF37', '#60A5FA', '#34D399', '#A78BFA', '#FB923C'];
+        const SECRET = Array.from({ length: 4 }, () => Math.floor(Math.random() * PALETTE.length));
+        const MAX_TRIES = 8;
+        let history = [];
+        let current = [];
+
+        const histEl = document.createElement('div');
+        histEl.className = 'w-full max-w-xs space-y-1.5 mb-3 max-h-48 overflow-y-auto px-1';
+        container.appendChild(histEl);
+
+        const curRow = document.createElement('div');
+        curRow.className = 'flex items-center justify-center gap-2 mb-3';
+        container.appendChild(curRow);
+
+        const picker = document.createElement('div');
+        picker.className = 'flex items-center justify-center gap-2 mb-3';
+        container.appendChild(picker);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex gap-2';
+        const btnClear = document.createElement('button');
+        btnClear.type = 'button';
+        btnClear.textContent = 'Borrar';
+        btnClear.className = 'px-3.5 py-1.5 rounded-xl bg-pastelPink text-cocoaBrown text-xs font-bold border border-blushPink';
+        const btnTry = document.createElement('button');
+        btnTry.type = 'button';
+        btnTry.textContent = 'Probar código';
+        btnTry.className = 'px-4 py-1.5 rounded-xl bg-cherryRed text-white text-xs font-bold shadow-sm';
+        actions.append(btnClear, btnTry);
+        container.appendChild(actions);
+
+        function evalCode(guess) {
+          let exact = 0, partial = 0;
+          const sCopy = SECRET.slice(), gCopy = guess.slice();
+          for (let i = 0; i < 4; i++) {
+            if (gCopy[i] === sCopy[i]) { exact++; sCopy[i] = -1; gCopy[i] = -2; }
+          }
+          for (let i = 0; i < 4; i++) {
+            const idx = sCopy.indexOf(gCopy[i]);
+            if (idx !== -1) { partial++; sCopy[idx] = -1; }
+          }
+          return { exact, partial };
+        }
+
+        function render() {
+          histEl.innerHTML = '';
+          history.forEach((h, idx) => {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between bg-warmCream border border-blushPink rounded-xl px-3 py-1.5';
+            const dots = h.guess.map(c => `<span class="w-5 h-5 rounded-full inline-block border border-white shadow-sm" style="background:${PALETTE[c]}"></span>`).join('');
+            const pegs = '●'.repeat(h.exact) + '○'.repeat(h.partial) + '·'.repeat(4 - h.exact - h.partial);
+            row.innerHTML = `<span class="text-[11px] font-bold text-cocoaBrown/60">#${idx + 1}</span><div class="flex gap-1.5">${dots}</div><span class="text-xs font-bold tracking-widest text-cocoaBrown">${pegs}</span>`;
+            histEl.appendChild(row);
+          });
+          histEl.scrollTop = histEl.scrollHeight;
+
+          curRow.innerHTML = '';
+          for (let i = 0; i < 4; i++) {
+            const slot = document.createElement('div');
+            slot.className = 'w-9 h-9 rounded-full border-2 border-dashed border-blushPink flex items-center justify-center';
+            if (current[i] !== undefined) {
+              slot.style.backgroundColor = PALETTE[current[i]];
+              slot.className = 'w-9 h-9 rounded-full border-2 border-white shadow';
+            }
+            curRow.appendChild(slot);
+          }
+        }
+
+        PALETTE.forEach((hex, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-9 h-9 rounded-full border-2 border-white shadow-md active:scale-90 transition-transform';
+          b.style.backgroundColor = hex;
+          b.onclick = () => { if (current.length < 4) { current.push(idx); render(); } };
+          picker.appendChild(b);
+        });
+
+        btnClear.onclick = () => { current.pop(); render(); };
+        btnTry.onclick = () => {
+          if (current.length < 4) { showToast('Elige 4 colores primero.', '🎨'); return; }
+          const res = evalCode(current);
+          history.push({ guess: current.slice(), ...res });
+          current = [];
+          render();
+          if (res.exact === 4) {
+            setTimeout(onWin, 350);
+          } else if (history.length >= MAX_TRIES) {
+            showToast('¡Casi! Nuevo código secreto generado, inténtalo otra vez 💖', '🎀');
+            setTimeout(() => { history = []; render(); }, 1200);
+          }
+        };
+        render();
+      }
+
+      // === DÍA 31: CANDADO DE MEDIANOCHE (4 acertijos -> código 2-5-3-1) ===
+      function gameMidnightLock(container, onWin) {
+        const CODE = [2, 5, 3, 1];
+        const RIDDLES = [
+          '1️⃣ ¿Cuántas personas se necesitan para formar un sistema binario de estrellas (o nuestra pareja)?',
+          '2️⃣ En Navidad se celebra el 25 de diciembre: toma el último dígito.',
+          '3️⃣ En diciembre celebramos Navidad y luego... ¿cuántas decenas tiene el día de hoy (31)?',
+          '4️⃣ Cuando el reloj marque medianoche, empezará el día ___ de enero.'
+        ];
+        const digits = [0, 0, 0, 0];
+
+        const rList = document.createElement('div');
+        rList.className = 'w-full space-y-1.5 mb-4 text-xs sm:text-sm text-cocoaBrown font-medium bg-pastelPink/70 border border-blushPink rounded-2xl p-3.5';
+        RIDDLES.forEach(txt => {
+          const p = document.createElement('p');
+          p.textContent = txt;
+          rList.appendChild(p);
+        });
+        container.appendChild(rList);
+
+        const dialsWrap = document.createElement('div');
+        dialsWrap.className = 'flex items-center justify-center gap-3 mb-4';
+        container.appendChild(dialsWrap);
+
+        function renderDials() {
+          dialsWrap.innerHTML = '';
+          digits.forEach((d, idx) => {
+            const col = document.createElement('div');
+            col.className = 'flex flex-col items-center gap-1';
+            const up = document.createElement('button');
+            up.type = 'button'; up.textContent = '▲';
+            up.className = 'w-11 h-7 rounded-lg bg-pastelPink text-cherryRed font-bold text-xs border border-blushPink';
+            up.onclick = () => { digits[idx] = (digits[idx] + 1) % 10; renderDials(); };
+
+            const val = document.createElement('div');
+            val.className = 'w-12 h-14 rounded-xl bg-cocoaBrown text-amber-200 font-display font-bold text-2xl flex items-center justify-center border-2 border-warmGold shadow-inner';
+            val.textContent = d;
+
+            const down = document.createElement('button');
+            down.type = 'button'; down.textContent = '▼';
+            down.className = 'w-11 h-7 rounded-lg bg-pastelPink text-cherryRed font-bold text-xs border border-blushPink';
+            down.onclick = () => { digits[idx] = (digits[idx] + 9) % 10; renderDials(); };
+
+            col.append(up, val, down);
+            dialsWrap.appendChild(col);
+          });
+        }
+
+        const unlockBtn = document.createElement('button');
+        unlockBtn.type = 'button';
+        unlockBtn.textContent = '🔓 Abrir Candado de Medianoche';
+        unlockBtn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-cherryRed to-pink-500 text-white font-display font-bold text-sm shadow-md active:scale-95';
+        unlockBtn.onclick = () => {
+          if (digits.every((v, i) => v === CODE[i])) {
+            onWin();
+          } else {
+            showToast('Aún no abre el candado. Revisa las 4 pistas ✨', '🔒');
+          }
+        };
+        container.appendChild(unlockBtn);
+        renderDials();
+      }
+
+      // === DÍA 6: MEMORIA KAWAII (12 cartas / 6 pares) ===
+      function gameMemory(container, onWin) {
+        const ICONS = ['🎀', '🎄', '💖', '⭐', '🎁', '🐱'];
+        const deck = [...ICONS, ...ICONS].sort(() => Math.random() - 0.5);
+        const matched = new Set();
+        let flipped = [];
+        let lock = false;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-4 gap-2 w-full max-w-xs';
+        container.appendChild(grid);
+
+        function render() {
+          grid.innerHTML = '';
+          deck.forEach((icon, i) => {
+            const isOpen = flipped.includes(i) || matched.has(i);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `aspect-square rounded-2xl border-2 text-2xl flex items-center justify-center transition-all ${
+              matched.has(i) ? 'bg-amber-50 border-warmGold scale-95'
+              : isOpen ? 'bg-white border-cherryRed'
+              : 'bg-pastelPink border-blushPink hover:bg-blushPink'
+            }`;
+            b.textContent = isOpen ? icon : '❄️';
+            b.onclick = () => {
+              if (lock || isOpen) return;
+              flipped.push(i);
+              render();
+              if (flipped.length === 2) {
+                lock = true;
+                const [a, bIdx] = flipped;
+                if (deck[a] === deck[bIdx]) {
+                  matched.add(a); matched.add(bIdx);
+                  flipped = []; lock = false;
+                  render();
+                  if (matched.size === deck.length) setTimeout(onWin, 350);
+                } else {
+                  setTimeout(() => { flipped = []; lock = false; render(); }, 650);
+                }
+              }
+            };
+            grid.appendChild(b);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 9: ROMPECABEZAS DE INTERCAMBIO 3x3 (con foto del día) ===
+      function gameSwapPhoto(day, container, onWin) {
+        const imgUrl = getDayPhoto(day);
+        let order = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+        do { order.sort(() => Math.random() - 0.5); } while (order.every((v, i) => v === i));
+        let first = null;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-1.5 w-64 h-64 sm:w-72 sm:h-72 bg-pastelPink p-2 rounded-2xl border border-blushPink game-surface';
+        container.appendChild(grid);
+
+        function render() {
+          grid.innerHTML = '';
+          order.forEach((val, idx) => {
+            const r = Math.floor(val / 3), c = val % 3;
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = `w-full h-full rounded-xl overflow-hidden border-2 transition-transform ${
+              first === idx ? 'border-cherryRed scale-95 ring-2 ring-cherryRed'
+              : val === idx ? 'border-warmGold'
+              : 'border-white'
+            }`;
+            b.style.backgroundImage = `url("${imgUrl}")`;
+            b.style.backgroundSize = '300% 300%';
+            b.style.backgroundPosition = `${c * 50}% ${r * 50}%`;
+            b.onclick = () => {
+              if (first === null) { first = idx; render(); }
+              else if (first === idx) { first = null; render(); }
+              else {
+                [order[first], order[idx]] = [order[idx], order[first]];
+                first = null;
+                render();
+                if (order.every((v, i) => v === i)) setTimeout(onWin, 320);
+              }
+            };
+            grid.appendChild(b);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 12: ATRAPA LOS REGALOS (Canvas) ===
+      function gameCatchGifts(container, onWin) {
+        const status = document.createElement('div');
+        status.className = 'text-xs font-bold text-cherryRed mb-2';
+        status.textContent = 'Regalos atrapados: 0 / 12';
+        container.appendChild(status);
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full max-w-sm h-64 rounded-2xl border-2 border-blushPink bg-[#22142B] game-surface';
+        container.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = 320, h = 256;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        let basketX = w / 2, score = 0, raf = null;
+        const items = [];
+
+        function setX(clientX) {
+          const rect = canvas.getBoundingClientRect();
+          basketX = Math.max(26, Math.min(w - 26, ((clientX - rect.left) / rect.width) * w));
+        }
+        const onMove = (e) => setX(e.clientX);
+        const onTouch = (e) => { if (e.touches.length) { e.preventDefault(); setX(e.touches[0].clientX); } };
+        canvas.addEventListener('pointermove', onMove);
+        canvas.addEventListener('pointerdown', onMove);
+        canvas.addEventListener('touchmove', onTouch, { passive: false });
+
+        let spawnTick = 0;
+        function loop() {
+          ctx.fillStyle = '#22142B';
+          ctx.fillRect(0, 0, w, h);
+
+          spawnTick++;
+          if (spawnTick % 26 === 0) {
+            const bad = Math.random() < 0.24;
+            items.push({
+              x: 20 + Math.random() * (w - 40),
+              y: -15,
+              vy: 2.2 + Math.random() * 1.4,
+              bad,
+              icon: bad ? '❄️' : (Math.random() > 0.5 ? '🎁' : '💖')
+            });
+          }
+
+          // Canastita
+          ctx.fillStyle = '#D9385A';
+          ctx.beginPath();
+          ctx.roundRect(basketX - 28, h - 32, 56, 20, 8);
+          ctx.fill();
+          ctx.fillStyle = '#FFD6E0';
+          ctx.fillRect(basketX - 28, h - 32, 56, 5);
+
+          ctx.font = '22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          for (let i = items.length - 1; i >= 0; i--) {
+            const it = items[i];
+            it.y += it.vy;
+            ctx.fillText(it.icon, it.x, it.y);
+
+            if (it.y > h - 38 && it.y < h - 8 && Math.abs(it.x - basketX) < 34) {
+              items.splice(i, 1);
+              if (it.bad) {
+                score = Math.max(0, score - 1);
+                status.textContent = `¡Bola de nieve! Regalos: ${score} / 12`;
+              } else {
+                score++;
+                status.textContent = `Regalos atrapados: ${score} / 12`;
+                if (score >= 12) { cancelAnimationFrame(raf); onWin(); return; }
+              }
+            } else if (it.y > h + 20) {
+              items.splice(i, 1);
+            }
+          }
+          raf = requestAnimationFrame(loop);
+        }
+        loop();
+
+        activeCleanupFns.push(() => {
+          cancelAnimationFrame(raf);
+          canvas.removeEventListener('pointermove', onMove);
+          canvas.removeEventListener('pointerdown', onMove);
+          canvas.removeEventListener('touchmove', onTouch);
+        });
+      }
+
+      // === DÍA 15: CONECTA LA CONSTELACIÓN (Canvas 1 al 10 en forma de corazón) ===
+      function gameConstellation(container, onWin) {
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full max-w-sm h-64 rounded-2xl border-2 border-warmGold/60 bg-[#160F24] game-surface cursor-pointer';
+        container.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = 320, h = 256;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // 10 estrellas formando un corazón simétrico
+        const STARS = [
+          { x: 160, y: 82 },  // 1
+          { x: 118, y: 46 },  // 2
+          { x: 68,  y: 72 },  // 3
+          { x: 68,  y: 128 }, // 4
+          { x: 110, y: 178 }, // 5
+          { x: 160, y: 218 }, // 6
+          { x: 210, y: 178 }, // 7
+          { x: 252, y: 128 }, // 8
+          { x: 252, y: 72 },  // 9
+          { x: 202, y: 46 }   // 10
+        ];
+        let nextIdx = 0;
+
+        function draw() {
+          ctx.fillStyle = '#160F24';
+          ctx.fillRect(0, 0, w, h);
+
+          // Líneas conectadas
+          if (nextIdx > 1) {
+            ctx.strokeStyle = '#FF8FB1';
+            ctx.lineWidth = 3;
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = '#D4AF37';
+            ctx.beginPath();
+            ctx.moveTo(STARS[0].x, STARS[0].y);
+            for (let i = 1; i < nextIdx; i++) ctx.lineTo(STARS[i].x, STARS[i].y);
+            if (nextIdx === STARS.length) ctx.lineTo(STARS[0].x, STARS[0].y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+
+          STARS.forEach((s, i) => {
+            const done = i < nextIdx;
+            const isNext = i === nextIdx;
+            if (isNext) {
+              ctx.strokeStyle = '#D4AF37';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.arc(s.x, s.y, 16, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.fillStyle = done ? '#FFD6E0' : (isNext ? '#D4AF37' : '#8B7BA8');
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, done ? 9 : 11, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#160F24';
+            ctx.font = 'bold 11px Quicksand, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(String(i + 1), s.x, s.y);
+          });
+        }
+
+        const onTap = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const px = ((e.clientX - rect.left) / rect.width) * w;
+          const py = ((e.clientY - rect.top) / rect.height) * h;
+          const target = STARS[nextIdx];
+          if (target && Math.hypot(px - target.x, py - target.y) < 28) {
+            nextIdx++;
+            draw();
+            if (nextIdx === STARS.length) setTimeout(onWin, 450);
+          }
+        };
+        canvas.addEventListener('pointerdown', onTap);
+        activeCleanupFns.push(() => canvas.removeEventListener('pointerdown', onTap));
+        draw();
+      }
+
+      // === DÍA 18: DESCIFRA LA FRASE ("ERES MI MAGIA") ===
+      function gameUnscramblePhrase(container, onWin) {
+        const TARGET = 'ERES MI MAGIA';
+        const letters = TARGET.replace(/ /g, '').split('');
+        const shuffled = letters.map((ch, idx) => ({ ch, id: idx })).sort(() => Math.random() - 0.5);
+        let picked = [];
+
+        const slotsEl = document.createElement('div');
+        slotsEl.className = 'flex flex-wrap justify-center gap-1.5 mb-5';
+        container.appendChild(slotsEl);
+
+        const bankEl = document.createElement('div');
+        bankEl.className = 'flex flex-wrap justify-center gap-2 max-w-xs';
+        container.appendChild(bankEl);
+
+        function render() {
+          slotsEl.innerHTML = '';
+          let pIdx = 0;
+          TARGET.split('').forEach(char => {
+            if (char === ' ') {
+              const sp = document.createElement('div');
+              sp.className = 'w-4';
+              slotsEl.appendChild(sp);
+            } else {
+              const cur = picked[pIdx];
+              const myPos = pIdx;
+              const box = document.createElement('button');
+              box.type = 'button';
+              box.className = `w-9 h-10 rounded-xl border-2 font-display font-bold text-base flex items-center justify-center ${
+                cur ? 'bg-cherryRed text-white border-cherryRed' : 'bg-pastelPink/60 border-dashed border-blushPink text-transparent'
+              }`;
+              box.textContent = cur ? cur.ch : '_';
+              if (cur) {
+                box.onclick = () => { picked.splice(myPos, 1); render(); };
+              }
+              slotsEl.appendChild(box);
+              pIdx++;
+            }
+          });
+
+          bankEl.innerHTML = '';
+          shuffled.forEach(item => {
+            const used = picked.some(p => p.id === item.id);
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.disabled = used;
+            b.textContent = item.ch;
+            b.className = `w-10 h-10 rounded-xl border-2 font-display font-bold text-base transition-all ${
+              used ? 'opacity-25 bg-gray-100 border-gray-200' : 'bg-white border-blushPink text-cocoaBrown hover:border-cherryRed shadow-sm active:scale-90'
+            }`;
+            b.onclick = () => {
+              picked.push(item);
+              render();
+              if (picked.length === letters.length) {
+                const attempt = picked.map(p => p.ch).join('');
+                if (attempt === letters.join('')) {
+                  setTimeout(onWin, 320);
+                } else {
+                  showToast('Casi... toca alguna letra arriba para corregirla 💖', '✨');
+                }
+              }
+            };
+            bankEl.appendChild(b);
+          });
+        }
+        render();
+      }
+
+      // === DÍA 21: SALTO DE MOÑO (Estilo Flappy en Canvas — 6 obstáculos) ===
+      function gameFlappyBow(container, onWin) {
+        const status = document.createElement('div');
+        status.className = 'text-xs font-bold text-cherryRed mb-2';
+        status.textContent = 'Toca el cielo para empezar • Obstáculos: 0 / 6';
+        container.appendChild(status);
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full max-w-sm h-64 rounded-2xl border-2 border-blushPink bg-[#FFF0F5] game-surface cursor-pointer';
+        container.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = 320, h = 256;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        let bowY = h / 2, vy = 0, started = false, passed = 0, raf = null;
+        let pipes = [];
+
+        function resetGame() {
+          bowY = h / 2; vy = 0; started = false; passed = 0; pipes = [];
+          status.textContent = 'Toca para volver a volar • Obstáculos: 0 / 6';
+        }
+
+        const flap = () => {
+          started = true;
+          vy = -4.6;
+        };
+        canvas.addEventListener('pointerdown', flap);
+
+        let frame = 0;
+        function loop() {
+          ctx.fillStyle = '#FFF0F5';
+          ctx.fillRect(0, 0, w, h);
+
+          if (started) {
+            frame++;
+            vy += 0.24;
+            bowY += vy;
+
+            if (frame % 95 === 15) {
+              const gapY = 58 + Math.random() * (h - 140);
+              pipes.push({ x: w + 20, gapY, gapH: 94, counted: false });
+            }
+          }
+
+          // Bastones de caramelo
+          for (let i = pipes.length - 1; i >= 0; i--) {
+            const p = pipes[i];
+            if (started) p.x -= 2.1;
+
+            ctx.fillStyle = '#D9385A';
+            ctx.fillRect(p.x, 0, 26, p.gapY);
+            ctx.fillRect(p.x, p.gapY + p.gapH, 26, h - (p.gapY + p.gapH));
+            ctx.fillStyle = '#FFFFFF';
+            for (let sy = 10; sy < h; sy += 22) {
+              if (sy < p.gapY - 6 || sy > p.gapY + p.gapH + 6) ctx.fillRect(p.x, sy, 26, 6);
+            }
+
+            // Colisión justa
+            if (70 + 11 > p.x && 70 - 11 < p.x + 26) {
+              if (bowY - 10 < p.gapY || bowY + 10 > p.gapY + p.gapH) {
+                resetGame();
+                break;
+              }
+            }
+            if (!p.counted && p.x + 26 < 70) {
+              p.counted = true;
+              passed++;
+              status.textContent = `Obstáculos superados: ${passed} / 6`;
+              if (passed >= 6) { cancelAnimationFrame(raf); onWin(); return; }
+            }
+            if (p.x < -40) pipes.splice(i, 1);
+          }
+
+          if (bowY < 10 || bowY > h - 10) resetGame();
+
+          // Moño volador
+          ctx.font = '26px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('🎀', 70, bowY);
+
+          raf = requestAnimationFrame(loop);
+        }
+        loop();
+
+        activeCleanupFns.push(() => {
+          cancelAnimationFrame(raf);
+          canvas.removeEventListener('pointerdown', flap);
+        });
+      }
+
+      // === DÍA 24: LUCES DEL ÁRBOL (Simón Dice — 4 pasos) ===
+      function gameSimonSays(container, onWin) {
+        const ORBS = [
+          { color: '#D9385A', light: '#FF8FB1', emoji: '❤️' },
+          { color: '#D4AF37', light: '#FEF08A', emoji: '⭐' },
+          { color: '#10B981', light: '#6EE7B7', emoji: '🎄' },
+          { color: '#3B82F6', light: '#93C5FD', emoji: '❄️' }
+        ];
+        const seq = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+        let userStep = 0, accepting = false;
+        const timers = [];
+
+        const msg = document.createElement('p');
+        msg.className = 'text-xs font-bold text-cherryRed mb-3';
+        msg.textContent = 'Observa la secuencia de luces...';
+        container.appendChild(msg);
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-4 mb-3';
+        container.appendChild(grid);
+
+        const btns = ORBS.map((orb, idx) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'w-24 h-24 rounded-full border-4 border-white shadow-md text-3xl flex items-center justify-center transition-all duration-150 opacity-75';
+          b.style.backgroundColor = orb.color;
+          b.textContent = orb.emoji;
+          b.onclick = () => {
+            if (!accepting) return;
+            flashOrb(idx);
+            if (idx === seq[userStep]) {
+              userStep++;
+              if (userStep === seq.length) {
+                accepting = false;
+                msg.textContent = '✨ ¡Árbol encendido!';
+                setTimeout(onWin, 400);
+              }
+            } else {
+              accepting = false;
+              msg.textContent = '¡Ups! Mira de nuevo la secuencia...';
+              timers.push(setTimeout(playSequence, 900));
+            }
+          };
+          grid.appendChild(b);
+          return b;
+        });
+
+        function flashOrb(idx) {
+          const b = btns[idx];
+          b.style.transform = 'scale(1.12)';
+          b.style.opacity = '1';
+          b.style.boxShadow = `0 0 24px ${ORBS[idx].light}`;
+          timers.push(setTimeout(() => {
+            b.style.transform = 'scale(1)';
+            b.style.opacity = '0.75';
+            b.style.boxShadow = '';
+          }, 360));
+        }
+
+        function playSequence() {
+          accepting = false;
+          userStep = 0;
+          msg.textContent = 'Observa con atención...';
+          seq.forEach((orbIdx, i) => {
+            timers.push(setTimeout(() => flashOrb(orbIdx), 500 + i * 620));
+          });
+          timers.push(setTimeout(() => {
+            accepting = true;
+            msg.textContent = '✨ ¡Tu turno! Toca las 4 esferas en orden';
+          }, 500 + seq.length * 620));
+        }
+
+        const replaySeqBtn = document.createElement('button');
+        replaySeqBtn.type = 'button';
+        replaySeqBtn.textContent = 'Ver secuencia otra vez';
+        replaySeqBtn.className = 'px-3 py-1 rounded-xl bg-pastelPink text-xs font-bold text-cocoaBrown border border-blushPink';
+        replaySeqBtn.onclick = playSequence;
+        container.appendChild(replaySeqBtn);
+
+        playSequence();
+        activeCleanupFns.push(() => timers.forEach(clearTimeout));
+      }
+
+      // === DÍA 27: EXPLOTA LAS BURBUJAS (Canvas — 15 burbujas) ===
+      function gamePopBubbles(container, onWin) {
+        const status = document.createElement('div');
+        status.className = 'text-xs font-bold text-cherryRed mb-2';
+        status.textContent = 'Burbujas explotadas: 0 / 15';
+        container.appendChild(status);
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'w-full max-w-sm h-64 rounded-2xl border-2 border-blushPink bg-[#1F1229] game-surface cursor-pointer';
+        container.appendChild(canvas);
+
+        const ctx = canvas.getContext('2d');
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = 320, h = 256;
+        canvas.width = w * dpr; canvas.height = h * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        let popped = 0, raf = null;
+        const bubbles = Array.from({ length: 10 }, () => makeBubble(true));
+
+        function makeBubble(randomY) {
+          const r = 18 + Math.random() * 14;
+          return {
+            x: r + Math.random() * (w - r * 2),
+            y: randomY ? Math.random() * h : h + r + Math.random() * 30,
+            r,
+            vy: 0.7 + Math.random() * 0.9,
+            hue: Math.random() > 0.35 ? '#FF8FB1' : '#E5B24C'
+          };
+        }
+
+        const onTap = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const px = ((e.clientX - rect.left) / rect.width) * w;
+          const py = ((e.clientY - rect.top) / rect.height) * h;
+          for (let i = bubbles.length - 1; i >= 0; i--) {
+            const b = bubbles[i];
+            if (Math.hypot(px - b.x, py - b.y) <= b.r + 8) {
+              bubbles.splice(i, 1);
+              bubbles.push(makeBubble(false));
+              popped++;
+              status.textContent = `Burbujas explotadas: ${popped} / 15`;
+              if (popped >= 15) { cancelAnimationFrame(raf); onWin(); return; }
+              break;
+            }
+          }
+        };
+        canvas.addEventListener('pointerdown', onTap);
+
+        function loop() {
+          ctx.fillStyle = '#1F1229';
+          ctx.fillRect(0, 0, w, h);
+          bubbles.forEach(b => {
+            b.y -= b.vy;
+            if (b.y < -b.r) Object.assign(b, makeBubble(false));
+            ctx.fillStyle = b.hue + '55';
+            ctx.strokeStyle = b.hue;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(255,255,255,0.6)';
+            ctx.beginPath();
+            ctx.arc(b.x - b.r * 0.3, b.y - b.r * 0.3, b.r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          raf = requestAnimationFrame(loop);
+        }
+        loop();
+
+        activeCleanupFns.push(() => {
+          cancelAnimationFrame(raf);
+          canvas.removeEventListener('pointerdown', onTap);
+        });
+      }
+
+      // === DÍA 30: RASPA Y DESCUBRE (Canvas sobre la foto del día) ===
+      function gameScratchReveal(day, container, onWin) {
+        const status = document.createElement('div');
+        status.className = 'text-xs font-bold text-cherryRed mb-2';
+        status.textContent = 'Raspado: 0% (llega al 60%)';
+        container.appendChild(status);
+
+        const wrap = document.createElement('div');
+        wrap.className = 'relative w-full max-w-xs aspect-[4/3] rounded-2xl overflow-hidden border-2 border-blushPink shadow-md';
+        const img = document.createElement('img');
+        img.src = getDayPhoto(day);
+        img.className = 'w-full h-full object-cover pointer-events-none select-none';
+        const canvas = document.createElement('canvas');
+        canvas.className = 'absolute inset-0 w-full h-full game-surface cursor-pointer';
+        wrap.append(img, canvas);
+        container.appendChild(wrap);
+
+        const ctx = canvas.getContext('2d');
+        const w = 300, h = 225;
+        canvas.width = w; canvas.height = h;
+
+        // Capa de nieve escarchada
+        const grad = ctx.createLinearGradient(0, 0, w, h);
+        grad.addColorStop(0, '#FFD6E0');
+        grad.addColorStop(1, '#FFF8F5');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#D9385A';
+        ctx.font = 'bold 16px Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('❄️ Raspa aquí con tu dedo ❄️', w / 2, h / 2);
+
+        let scratching = false, won = false, checks = 0;
+
+        function scratchAt(clientX, clientY) {
+          if (won) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = ((clientX - rect.left) / rect.width) * w;
+          const y = ((clientY - rect.top) / rect.height) * h;
+          ctx.globalCompositeOperation = 'destination-out';
+          ctx.beginPath();
+          ctx.arc(x, y, 24, 0, Math.PI * 2);
+          ctx.fill();
+
+          checks++;
+          if (checks % 6 === 0) {
+            const data = ctx.getImageData(0, 0, w, h).data;
+            let cleared = 0;
+            const total = w * h / 4;
+            for (let i = 3; i < data.length; i += 16) {
+              if (data[i] < 128) cleared++;
+            }
+            const pct = Math.min(100, Math.round((cleared / total) * 100));
+            status.textContent = `Raspado: ${pct}% (llega al 60%)`;
+            if (pct >= 60) {
+              won = true;
+              setTimeout(onWin, 320);
+            }
+          }
+        }
+
+        const onDown = (e) => { scratching = true; scratchAt(e.clientX, e.clientY); };
+        const onMove = (e) => { if (scratching) scratchAt(e.clientX, e.clientY); };
+        const onUp = () => { scratching = false; };
+        canvas.addEventListener('pointerdown', onDown);
+        canvas.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+
+        activeCleanupFns.push(() => {
+          canvas.removeEventListener('pointerdown', onDown);
+          canvas.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 11. NIEVE SUAVE EN EL FONDO
+      // -----------------------------------------------------------------------
+      function initSnow() {
+        const canvas = document.getElementById('snow-canvas');
+        const ctx = canvas.getContext('2d');
+        let w = window.innerWidth, h = window.innerHeight;
+        function resize() { w = window.innerWidth; h = window.innerHeight; canvas.width = w; canvas.height = h; }
+        resize();
+        window.addEventListener('resize', resize);
+
+        const flakes = Array.from({ length: 40 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2.5 + 1.2,
+          vy: Math.random() * 0.65 + 0.3,
+          vx: (Math.random() - 0.5) * 0.35,
+          gold: Math.random() > 0.78
+        }));
+
+        function tick() {
+          ctx.clearRect(0, 0, w, h);
+          flakes.forEach(f => {
+            f.y += f.vy; f.x += f.vx;
+            if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+            if (f.x > w + 5) f.x = -5;
+            if (f.x < -5) f.x = w + 5;
+            ctx.fillStyle = f.gold ? 'rgba(212, 175, 55, 0.45)' : 'rgba(255, 255, 255, 0.85)';
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          requestAnimationFrame(tick);
+        }
+        tick();
+      }
+
+      // Inicialización
+      window.addEventListener('load', () => {
+        renderHeader();
+        renderCalendarGrid();
+        initSnow();
+      });
+    })();
+  </script>
+</body>
+</html>
